@@ -8,7 +8,7 @@
 #
 # Name each raw clip after the pose it shows:
 #   loaf (sitting, the main one) · stand · groom · sleep · walk · blink
-#   sweater, sweater-sleep… for the costume look.
+#   costume, costume-sleep… for this week's outfit (the weekly reveal).
 #
 # How to run it:
 #   • double-click this file in Finder, or
@@ -41,7 +41,7 @@
 # Skip the first seconds of a clip (e.g. while he walks into the shot)
 typeset -A START=( stand 1.2 )
 # Clips that keep their loop as filmed (they play once, or must keep moving forward)
-NO_LOOP_FIX=(blink sweater-blink walk sweater-walk)
+NO_LOOP_FIX=(blink costume-blink walk costume-walk)
 
 cd "${0:A:h}"                                   # the website folder (where this file lives)
 # Look for ffmpeg where MacPorts (/opt/local) and Homebrew put it

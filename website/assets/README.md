@@ -15,14 +15,14 @@ assets/
                            Without it, he moves by softly fading instead.
               blink.png    (optional) loaf pose with his eyes closed, used
                            for the slow blink when you click him
-              sweater.png  Winnie in his costume, sitting (weekly reveal)
-              sweater-sleep.png, sweater-groom.png, sweater-walk.png,
-              sweater-blink.png  (optional) other poses in costume.
+              costume.png  Winnie in his costume, sitting (weekly reveal)
+              costume-sleep.png, costume-groom.png, costume-walk.png,
+              costume-blink.png  (optional) other poses in costume.
                            In costume he only uses the poses you provide.
   toys/     transparent cutout of a toy (PNG), e.g. toy.png
             (a file with "toy" in its name is used first)
   raw-clips/ your green-screen video clips of Winnie (MP4 or MOV), named by pose:
-            loaf, groom, sleep, walk, blink, sweater, sweater-sleep…
+            loaf, stand, groom, sleep, walk, blink, costume, costume-sleep…
   clips/    the see-through versions (WebM), made from raw-clips/ by
             convert-clips.command. A clip is used instead of the PNG.
   desktop/  your real Mac screenshots (all three are needed):
@@ -59,7 +59,7 @@ Two kinds of clips work, and the converter tells them apart by itself:
    - `stand.mov`, `groom.mov`, `sleep.mov`: calm poses he drifts into now and then (any you have)
    - `walk.mov`: walking **sideways past the camera** (not toward it). For AI clips: walking on the spot, like on a treadmill. The page moves him across the desktop itself.
    - `blink.mov` (optional): a slow blink. Plays once when you click him.
-   - `sweater.mov`, `sweater-sleep.mov`… (optional): the costume look.
+   - `costume.mp4` (optional): Winnie sitting in this week's outfit, for the weekly reveal. `costume-stand.mp4`, `costume-sleep.mp4`… are optional extras.
    Clips that don't fit a pose yet can wait in `raw-clips/not-used/` (the converter skips that folder).
 2. Double-click **convert-clips.command** in the `website` folder. A Terminal window shows each clip being converted (about 20–60 seconds each) and says "Done". Refresh Chrome (⌘R).
 

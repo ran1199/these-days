@@ -106,8 +106,8 @@
     loaf: loafArt('loaf', false),
     sleep: sleepArt('sleep', false),
     // The costume look (weekly reveal): same poses, wearing a sweater
-    'sweater': loafArt('sweater', true),
-    'sweater-sleep': sleepArt('sweater-sleep', true),
+    'costume': loafArt('costume', true),
+    'costume-sleep': sleepArt('costume-sleep', true),
 
     // Sitting up, head tipped down toward a raised paw (grooming)
     groom:
@@ -191,7 +191,7 @@
     return null;                   // this pose isn't available
   }
 
-  // name: the picture's name ("sleep", "sweater-sleep"…); pose: what he's doing ("sleep")
+  // name: the picture's name ("sleep", "costume-sleep"…); pose: what he's doing ("sleep")
   function addPose(name, pose) {
     const media = makeMedia(name);
     if (!media) return;
@@ -211,11 +211,11 @@
   addPose('blink');   // optional: assets/winnie/blink.png (Winnie with his eyes closed)
   addPose('walk');    // optional: assets/winnie/walk.png (side view, facing right)
 
-  // Costume look (weekly reveal): sweater.png is the loaf pose in costume;
-  // sweater-sleep.png, sweater-groom.png, sweater-walk.png, sweater-blink.png are optional.
-  const COSTUME = 'sweater';
+  // Costume look (weekly reveal): costume.mp4 (or .png) is him sitting in this week's outfit;
+  // costume-stand, costume-sleep, costume-groom, costume-walk, costume-blink are optional.
+  const COSTUME = 'costume';
   addPose(COSTUME, 'loaf');
-  ['groom', 'sleep', 'blink', 'walk'].forEach(function (p) { addPose(COSTUME + '-' + p, p); });
+  ['stand', 'groom', 'sleep', 'blink', 'walk'].forEach(function (p) { addPose(COSTUME + '-' + p, p); });
 
   // ---------- Looks: everyday, or wearing this week's costume ----------
   let look = 'everyday';
