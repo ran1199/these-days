@@ -156,7 +156,7 @@ button {
   pointer-events: auto;
 }
 
-.dropdown-header { padding: 6px 10px 6px; }
+.dropdown-header { padding: 6px 10px 6px 24px; }
 .dropdown-title { font-weight: 600; }
 .dropdown-sub { color: rgba(0, 0, 0, .5); font-size: 12.5px; margin-top: 1px; }
 
@@ -169,7 +169,15 @@ button {
   border-radius: 5px;
   text-align: left;
 }
+.dropdown-item { position: relative; padding-left: 24px; }
 .dropdown-item:hover { background: var(--accent); color: #fff; }
+/* Checkmark for on/off items like "Let Winnie roam" */
+.dropdown-item.is-checked::before {
+  content: "✓";
+  position: absolute;
+  left: 8px;
+  font-size: 12px;
+}
 .dropdown-item .shortcut { color: rgba(0, 0, 0, .38); }
 .dropdown-item:hover .shortcut { color: rgba(255, 255, 255, .8); }
 
@@ -590,8 +598,58 @@ button {
   background: rgba(0, 0, 0, .16);
 }
 
+/* ---------- Screen-sharing pill (scene 7) ---------- */
+.share-pill {
+  position: absolute;
+  top: calc(var(--menubar-h) + 10px);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 14px;
+  border-radius: 999px;
+  background: rgba(30, 28, 36, .82);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow: 0 0 0 .5px rgba(255, 255, 255, .12), 0 10px 30px rgba(20, 10, 40, .3);
+  color: #fff;
+  font-size: 13px;
+  white-space: nowrap;
+  z-index: 55;
+
+  /* hidden: tucked up under the menu bar */
+  opacity: 0;
+  transform: translate(-50%, -14px);
+  pointer-events: none;
+  transition: opacity .45s var(--ease), transform .45s var(--ease);
+}
+.share-pill.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+.share-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff5a5f;
+  animation: share-pulse 2s ease-in-out infinite;
+}
+@keyframes share-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 90, 95, .5); }
+  50%      { box-shadow: 0 0 0 5px rgba(255, 90, 95, 0); }
+}
+.share-stop {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .16);
+  font-weight: 600;
+}
+.share-stop:hover { background: rgba(255, 255, 255, .26); }
+
 /* ---------- Reduced motion: keep things still, just fade ---------- */
 @media (prefers-reduced-motion: reduce) {
-  #menubar, #dock, .dock-icon, .dropdown { transition-duration: .01s; }
+  #menubar, #dock, .dock-icon, .dropdown, .share-pill { transition-duration: .01s; }
+  .share-dot { animation: none; }
   .dock-app:hover .dock-icon { transform: none; }
 }

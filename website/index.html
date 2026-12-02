@@ -77,6 +77,13 @@
     <button class="dropdown-item" data-menu="help">Presenter shortcuts <span class="shortcut">H</span></button>
   </div>
 
+  <!-- "You're sharing your screen" pill (scene 7). Starts when you click Calls in the Dock. -->
+  <div id="share-pill" class="share-pill" aria-hidden="true">
+    <span class="share-dot"></span>
+    <span>You're sharing your screen</span>
+    <button id="share-stop" class="share-stop">Stop sharing</button>
+  </div>
+
   <!-- 3. The fake app window: a design tool called "Sketchbook" -->
   <section id="app-window" class="window" aria-label="Sketchbook window">
 
@@ -262,6 +269,12 @@
       </div>
       <span class="dock-label">Calendar</span>
     </div>
+    <div class="dock-app" data-app="calls">
+      <div class="dock-icon" style="--bg: linear-gradient(180deg,#ffd36e,#f59e0b)">
+        <svg viewBox="0 0 24 24"><rect x="3" y="7" width="12.5" height="10" rx="2.5"/><path d="M15.5 10.5l5-3v9l-5-3z"/></svg>
+      </div>
+      <span class="dock-label">Calls</span>
+    </div>
     <div class="dock-app" data-app="photos">
       <div class="dock-icon" style="--bg: linear-gradient(180deg,#ffc7de,#ec74a4)">
         <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17.5l5-5 4 4 2.5-2.5 4.5 4.5"/></svg>
@@ -298,5 +311,6 @@
 <script src="js/desktop.js"></script>
 <script src="js/winnie.js"></script>
 <script src="js/polaroid.js"></script>
+<script src="js/behavior.js"></script>
 </body>
 </html>

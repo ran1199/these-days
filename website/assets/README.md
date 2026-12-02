@@ -9,7 +9,10 @@ assets/
               loaf.png     sitting / loaf pose (the default)
               sleep.png    curled up asleep
               groom.png    (optional) grooming
-              walk.png     (optional) side view, standing or walking
+              walk.png     (optional) side view, standing or walking,
+                           FACING RIGHT. If he faces left: open it in
+                           Preview → Tools → Flip Horizontal → Save.
+                           Without it, he moves by softly fading instead.
               blink.png    (optional) loaf pose with his eyes closed, used
                            for the slow blink when you click him
               sweater.png  Winnie in his costume (weekly reveal)

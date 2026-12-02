@@ -115,6 +115,46 @@
   35%, 65% { transform: scale(1.008, .982); filter: brightness(.97); }
 }
 
+/* ---------- Walking (scene 5) ---------- */
+/* Quicker crossfades when he starts or stops walking */
+#winnie.fast-fade .pose { transition-duration: .5s; }
+
+/* The walking picture faces right; --face: -1 mirrors it to walk left */
+.pose[data-pose="walk"] { transform: scaleX(var(--face, 1)); }
+
+/* A light bob in his step instead of breathing */
+#winnie.is-walking .pose[data-pose="walk"] .pose-breathe {
+  animation: walk-bob .25s ease-in-out infinite alternate;
+}
+
+/* Placeholder drawing: legs swing in diagonal pairs, pivoting at the hip */
+.leg-a,
+.leg-b {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+#winnie.is-walking .leg-a { animation: leg-swing .5s ease-in-out infinite alternate; }
+#winnie.is-walking .leg-b { animation: leg-swing .5s ease-in-out infinite alternate-reverse; }
+
+@keyframes walk-bob {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-2.5px); }
+}
+@keyframes leg-swing {
+  from { transform: rotate(-16deg); }
+  to   { transform: rotate(16deg); }
+}
+
+/* ---------- Hiding (full screen, screen sharing, menu) ---------- */
+#winnie-home {
+  transition: opacity .8s var(--ease), filter .8s var(--ease);
+}
+#winnie-home.is-hidden {
+  opacity: 0;
+  filter: blur(6px);
+  pointer-events: none;
+}
+
 /* ---------- The motions (kept tiny on purpose) ---------- */
 @keyframes breathe {
   from { transform: scale(1, 1); }
@@ -140,4 +180,5 @@
   .winnie-shadow,
   #winnie.is-blinking #winnie-poses { animation: none; }
   .pose { filter: none; }
+  #winnie-home.is-hidden { filter: none; }
 }

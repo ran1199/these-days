@@ -72,6 +72,22 @@
       '<path d="M54 154q7 5 14 0" fill="none" stroke="#4a3d35" stroke-width="2.4" stroke-linecap="round"/>' +
       '<path d="M182 160c-8 18-80 22-104 10" fill="none" stroke="#9a8472" stroke-width="12" stroke-linecap="round"/>' +
       '</svg>',
+
+    // Side view, walking to the RIGHT (flipped by the page to walk left).
+    // The legs swing while he walks (see .leg-a / .leg-b in winnie.css).
+    walk:
+      '<svg viewBox="0 0 220 180" preserveAspectRatio="xMidYMax meet">' + FUR.replace('PID', 'walk') +
+      '<path d="M54 112c-22-6-30-30-18-50" fill="none" stroke="#9a8472" stroke-width="10" stroke-linecap="round"/>' +
+      '<rect class="leg-b" x="74" y="126" width="13" height="50" rx="6.5" fill="#86705f"/>' +   // far back leg
+      '<rect class="leg-a" x="150" y="126" width="13" height="50" rx="6.5" fill="#86705f"/>' +  // far front leg
+      '<ellipse cx="110" cy="118" rx="62" ry="30" fill="url(#fur-walk)"/>' +
+      '<rect class="leg-a" x="60" y="126" width="14" height="52" rx="7" fill="#9c8775"/>' +     // near back leg
+      '<rect class="leg-b" x="136" y="126" width="14" height="52" rx="7" fill="#9c8775"/>' +    // near front leg
+      '<path d="M156 78l2-26 16 18z M176 70l14-20 2 28z" fill="#b7a291"/>' +
+      '<circle cx="172" cy="92" r="26" fill="#c3af9d"/>' +
+      '<ellipse cx="182" cy="88" rx="4.2" ry="3.6" fill="#c99a45"/><ellipse cx="182.6" cy="88" rx="1.4" ry="3" fill="#2e2620"/>' +
+      '<path d="M195 98l3 2-3 2z" fill="#8a6a60"/>' +
+      '</svg>',
   };
 
   // ---------- Build one stacked layer per pose ----------
@@ -118,17 +134,26 @@
 
   CALM_POSES.forEach(addPose);
   addPose('blink');   // optional: assets/winnie/blink.png (Winnie with his eyes closed)
+  addPose('walk');    // optional: assets/winnie/walk.png (side view, facing right)
   const available = CALM_POSES.filter(function (p) { return layers[p]; });   // poses we can show
 
   // ---------- Switching pose (a soft crossfade) ----------
   let current = null;
 
-  function setPose(pose, instant) {
+  // instant: no fade at all · fast: a quicker fade (used when he starts/stops walking)
+  let fastTimer = null;
+
+  function setPose(pose, instant, fast) {
     const next = layers[pose];
     if (!next || pose === current) return;
     const previous = current && layers[current];
 
     if (instant) winnie.classList.add('no-fade');
+    if (fast) {
+      winnie.classList.add('fast-fade');
+      clearTimeout(fastTimer);
+      fastTimer = setTimeout(function () { winnie.classList.remove('fast-fade'); }, 600);
+    }
     Object.keys(layers).forEach(function (name) {
       layers[name].classList.toggle('is-active', name === pose);
     });
@@ -191,13 +216,29 @@
     }, randomBetween(CALM_MIN_MS, CALM_MAX_MS));
   }
 
+  // Other moments (a polaroid, roaming, being hidden) pause the calm pose
+  // changes. Each one "blocks" calm with its own name, and calm only
+  // resumes once nothing is blocking it.
+  const calmBlockers = new Set();
+
   function startCalm() {
-    if (available.length > 1) scheduleNext();
+    if (calmBlockers.size || available.length < 2) return;
+    scheduleNext();
   }
 
   function stopCalm() {
     clearTimeout(calmTimer);
     calmTimer = null;
+  }
+
+  function blockCalm(reason) {
+    calmBlockers.add(reason);
+    stopCalm();
+  }
+
+  function unblockCalm(reason) {
+    if (!calmBlockers.delete(reason)) return;
+    startCalm();
   }
 
   // ---------- Start: sitting in his loaf, calm ----------
@@ -212,6 +253,9 @@
     slowBlink: slowBlink,
     startCalm: startCalm,
     stopCalm: stopCalm,
+    blockCalm: blockCalm,
+    unblockCalm: unblockCalm,
+    hasPose: function (pose) { return !!layers[pose]; },
     get pose() { return current; },
     poses: available,
     element: winnie,

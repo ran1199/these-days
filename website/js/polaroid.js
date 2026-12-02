@@ -206,7 +206,25 @@
     return photoImg.decode().catch(function () {});
   }
 
+  // Put the polaroid beside Winnie wherever he is (he may have roamed):
+  // to his left if there's room, otherwise to his right.
+  function placeNearWinnie() {
+    const cat = document.getElementById('winnie-home').getBoundingClientRect();
+    const w = polaroid.offsetWidth;
+    const h = polaroid.offsetHeight;
+    let left = cat.left - w + 30;
+    if (left < 16) left = cat.right - 30;
+    left = Math.min(left, window.innerWidth - w - 16);
+    let top = cat.bottom - 30 - h;
+    top = Math.max(40, Math.min(top, window.innerHeight - 100 - h));
+    polaroid.style.left = left + 'px';
+    polaroid.style.top = top + 'px';
+    polaroid.style.right = 'auto';
+    polaroid.style.bottom = 'auto';
+  }
+
   function open(photo) {
+    placeNearWinnie();
     // a different gentle tilt each time, alternating left and right
     tiltSide = -tiltSide;
     const tilt = tiltSide * (2 + Math.random() * 3);
@@ -232,16 +250,19 @@
     polaroid.setAttribute('aria-hidden', 'true');
     return wait(CLOSE_MS).then(function () {
       polaroid.classList.remove('is-closing');
-      if (!isOpen && !busy) window.Winnie.startCalm();   // back to calm poses
+      if (!isOpen && !busy) window.Winnie.unblockCalm('polaroid');   // back to calm poses
     });
   }
 
   // The whole moment: (settle) → slow blink → polaroid floats up
   function showNext() {
     if (busy) return Promise.resolve();
+    // Not while he's hidden, or in the middle of walking somewhere
+    if (document.getElementById('winnie-home').classList.contains('is-hidden')) return Promise.resolve();
+    if (winnieEl.classList.contains('is-walking')) return Promise.resolve();
     busy = true;
     const W = window.Winnie;
-    W.stopCalm();                        // no pose changes during the moment
+    W.blockCalm('polaroid');             // no pose changes during the moment
 
     const photo = nextPhoto();
     const ready = loadPhoto(photo.src);  // start loading right away
@@ -271,6 +292,7 @@
     showNext: showNext,
     close: close,
     get isOpen() { return isOpen; },
+    get isBusy() { return busy; },
     captionFor: captionFor,
   };
 })();
