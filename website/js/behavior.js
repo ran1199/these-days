@@ -112,16 +112,31 @@
 
     if (!canWalk() || useFade) return fadeTo(target, id);
 
-    // Face the way he's going, and switch to the walking picture
-    winnie.style.setProperty('--face', dx < 0 ? -1 : 1);
+    // Face the way he's going, and switch to the walking picture.
+    // (The walk clip may face left or right; flip it to match.)
+    const goingLeft = dx < 0;
+    winnie.style.setProperty('--face', goingLeft === W.walkFacesRight ? -1 : 1);
     W.setPose('walk', false, true);
     winnie.classList.add('is-walking');
     await wait(300);
     if (id !== walkId) return false;
 
+    // With a real walk clip, move at the speed of his steps so his paws
+    // don't slide. Walking home is quicker: the clip plays faster too.
+    const quicken = (speed || WALK_SPEED) / WALK_SPEED;
+    const clipSpeed = W.clipWalkSpeed();
+    let pxPerSecond = speed || WALK_SPEED;
+    if (clipSpeed) {
+      pxPerSecond = clipSpeed * quicken;
+      W.setWalkRate(quicken);
+    }
+
+    // Real footage keeps an even pace (steps don't speed up or slow down);
+    // the drawn placeholder uses a gentler ease.
+    const duration = distance / pxPerSecond * 1000;
     moveAnim = home.animate(
       [{ transform: translate(pos) }, { transform: translate(target) }],
-      { duration: distance / (speed || WALK_SPEED) * 1000, easing: 'cubic-bezier(.42, 0, .58, 1)', fill: 'forwards' }
+      { duration: duration, easing: clipSpeed ? 'linear' : 'cubic-bezier(.42, 0, .58, 1)', fill: 'forwards' }
     );
     try {
       await moveAnim.finished;

@@ -18,22 +18,33 @@
   height: 100%;
 }
 
-/* ---------- Contact shadow: keeps him grounded ---------- */
+/* ---------- Contact shadow: keeps him grounded ----------
+   Two layers, like a real shadow on a desk: a soft, darker core right
+   under him, and a wide faint ambient shadow around it. Its width follows
+   the pose (js/winnie.js sets --shadow-w from the clip that's showing). */
 .winnie-shadow {
   position: absolute;
   left: 50%;
-  bottom: -5px;
-  width: 72%;
-  height: 18px;
+  bottom: -4px;
+  width: var(--shadow-w, var(--shadow-share, 72%));
+  height: 14px;
   transform: translateX(-50%);
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(45, 30, 60, .34), rgba(45, 30, 60, 0));
-  transition: width 1.6s var(--ease);
+  background: radial-gradient(closest-side, rgba(28, 20, 30, .46), rgba(28, 20, 30, .22) 55%, rgba(28, 20, 30, 0));
+  filter: blur(1.5px);
+  transition: width .8s var(--ease);
   animation: shadow-breathe 4.2s ease-in-out infinite alternate;
 }
+.winnie-shadow::before {
+  content: "";
+  position: absolute;
+  inset: -9px -16%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(28, 20, 30, .16), rgba(28, 20, 30, 0));
+}
 /* The shadow matches the shape of each pose */
-#winnie[data-pose="groom"] .winnie-shadow { width: 58%; }
-#winnie[data-pose="sleep"] .winnie-shadow { width: 86%; }
+#winnie[data-pose="groom"] .winnie-shadow { --shadow-share: 58%; }
+#winnie[data-pose="sleep"] .winnie-shadow { --shadow-share: 86%; }
 
 /* ---------- Sway + breathing layers ---------- */
 .winnie-sway,
@@ -86,6 +97,11 @@
   width: auto;
   height: auto;
   -webkit-user-drag: none;
+}
+/* Real clips: shown at an exact size set by js/winnie.js (one shared scale) */
+.pose video.clip {
+  max-width: none;
+  max-height: none;
 }
 .pose svg {
   position: absolute;
@@ -144,6 +160,15 @@
   from { transform: rotate(-16deg); }
   to   { transform: rotate(16deg); }
 }
+
+/* ---------- Real footage: no CSS "cartoon" motion ----------
+   When a clip is showing, the footage does the moving. No breathing,
+   sway, bobbing or squash on top of it. */
+#winnie.is-clip .winnie-sway,
+#winnie.is-clip .pose-breathe,
+#winnie.is-clip .winnie-shadow,
+#winnie.is-clip.is-blinking #winnie-poses,
+#winnie.is-clip.is-walking .pose[data-pose="walk"] .pose-breathe { animation: none; }
 
 /* ---------- Hiding (full screen, screen sharing, menu) ---------- */
 #winnie-home {

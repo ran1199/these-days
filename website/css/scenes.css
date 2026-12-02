@@ -33,6 +33,10 @@
   100% { transform: none; }
 }
 
+/* Real clips: no squash or lean (the footage moves on its own) */
+#winnie.is-clip.is-stretching #winnie-poses,
+#winnie.is-clip.is-batting #winnie-poses { animation: none; }
+
 /* ---------- Warm caption above Winnie ---------- */
 .winnie-caption {
   position: absolute;

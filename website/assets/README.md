@@ -21,8 +21,10 @@ assets/
                            In costume he only uses the poses you provide.
   toys/     transparent cutout of a toy (PNG), e.g. toy.png
             (a file with "toy" in its name is used first)
-  clips/    OPTIONAL short transparent videos (WebM), named like the PNGs,
-            e.g. loaf.webm. If a clip exists it's used instead of the PNG.
+  raw-clips/ your green-screen video clips of Winnie (MP4 or MOV), named by pose:
+            loaf, groom, sleep, walk, blink, sweater, sweater-sleep…
+  clips/    the see-through versions (WebM), made from raw-clips/ by
+            convert-clips.command. A clip is used instead of the PNG.
   desktop/  your real Mac screenshots (all three are needed):
               desktop-app.png         the app window open
               desktop-empty.png       same desktop, window minimized
@@ -45,6 +47,21 @@ Tips for cutouts that look good together:
 - Pick photos with similar lighting and a similar camera distance.
 - Choose photos where all of Winnie is visible (no paws cut off at the edge).
 - Bigger is better: the page shrinks images but never stretches them.
+
+## Video clips of Winnie (real footage)
+
+1. Export each clip from your AI video tool on a **solid green background** (blue works too). 3–6 seconds, calm motion, same lighting in every clip.
+2. Name each one after the pose and put it in `website/assets/raw-clips/`:
+   - `loaf.mp4` (sitting, breathing, the default), `groom.mp4`, `sleep.mp4`
+   - `walk.mp4`: walking **on the spot**, seen from the side (like on a treadmill). The page moves him across the desktop itself.
+   - `blink.mp4` (optional): a slow blink. Plays once when you click him.
+   - `sweater.mp4`, `sweater-sleep.mp4`… (optional): the costume look.
+   Looping clips look best when the first and last frames match.
+3. Double-click **convert-clips.command** in the `website` folder. A Terminal window shows each clip being converted (about 10–30 seconds each) and says "Done". Refresh Chrome (⌘R).
+
+If you see a green fringe around his fur, run it again with a stronger key: open Terminal, drag the `website` folder onto it after typing `cd ` and press Return, then run `SIMILARITY=0.17 ./convert-clips.command`. If parts of his fur disappear, use a lower number (e.g. `0.10`).
+
+Size and walking speed are set at the top of `js/winnie.js` (`CLIP_HEIGHT`, `WALK_STRIDE`, `WALK_CLIP_FACES`).
 
 ## Desktop screenshots
 

@@ -5,7 +5,8 @@
    10–20 seconds gently changes pose: loaf ↔ groom ↔ sleep.
 
    Where his pictures come from, for each pose:
-     1. a clip in assets/clips/<pose>.webm, if there is one
+     1. a clip in assets/clips/<pose>.webm, if there is one (real footage:
+        no CSS breathing or sway; clips crossfade into each other)
      2. otherwise a cutout in assets/winnie/<pose>.png
      3. if there are NO real cutouts at all yet, a drawn placeholder
 
@@ -20,6 +21,13 @@
   const CALM_MAX_MS = 20000;   // longest wait before changing pose
   const FADE_MS = 1600;        // crossfade length (matches .pose in winnie.css)
   const CALM_POSES = ['loaf', 'groom', 'sleep'];
+
+  // Real video clips (assets/clips/*.webm, made by convert-clips.command)
+  const CLIP_HEIGHT = 170;          // how tall (in page pixels) he is in his loaf clip; other clips use the same scale
+  const CLIP_SIZE = {};             // optional per-clip size fix, e.g. { sleep: 1.1 } if one clip looks too small
+  const WALK_CLIP_FACES = 'right';  // which way he walks in walk.webm ('right' or 'left'); the page flips it as needed
+  const WALK_STRIDE = 0.55;         // walking speed in body lengths per second. If his paws seem to
+                                    // slide forward, lower it; if they slide backward, raise it.
 
   // ---------- What's in the assets folder (from assets/manifest.js) ----------
   const manifest = window.MANIFEST || {};
@@ -124,14 +132,38 @@
   // ---------- Build one stacked layer per pose ----------
   const layers = {};   // pose name → its layer element
 
+  // Clips are all shown at one shared scale (set from the loaf clip), so
+  // Winnie is the same size in every clip.
+  let clipScale = 0.5;              // page pixels per video pixel
+  const clipVideos = [];
+
+  function sizeClips() {
+    const ref = (clips.loaf && clipVideos.find(function (v) { return v.dataset.name === 'loaf' && v.videoHeight; })) ||
+                clipVideos.find(function (v) { return v.videoHeight; });
+    if (!ref) return;
+    clipScale = CLIP_HEIGHT / ref.videoHeight;
+    clipVideos.forEach(function (v) {
+      if (!v.videoWidth) return;
+      const k = clipScale * (CLIP_SIZE[v.dataset.name] || 1);
+      v.style.width = Math.round(v.videoWidth * k) + 'px';
+      v.style.height = Math.round(v.videoHeight * k) + 'px';
+    });
+    updateShadow();
+  }
+
   function makeMedia(pose) {
     if (clips[pose]) {
       const video = document.createElement('video');
       video.src = encodeURI(clips[pose]);
+      video.className = 'clip';
+      video.dataset.name = pose;
       video.muted = true;          // never any sound
-      video.loop = true;
+      video.loop = !/blink/.test(pose);   // the blink plays once; everything else loops
       video.playsInline = true;
       video.preload = 'auto';
+      video.disablePictureInPicture = true;
+      video.addEventListener('loadedmetadata', sizeClips);
+      clipVideos.push(video);
       return video;
     }
     if (cutouts[pose]) {
@@ -154,7 +186,7 @@
     const media = makeMedia(name);
     if (!media) return;
     const layer = document.createElement('div');
-    layer.className = 'pose';
+    layer.className = 'pose' + (media.tagName === 'VIDEO' ? ' is-clip' : '');
     layer.dataset.pose = pose || name;
     const breathe = document.createElement('div');
     breathe.className = 'pose-breathe';
@@ -214,10 +246,17 @@
     winnie.dataset.pose = pose;
     current = pose;
     activeName = name;
+    // Real footage moves on its own: no CSS breathing/sway/squash while a clip shows
+    winnie.classList.toggle('is-clip', next.classList.contains('is-clip'));
+    updateShadow();
 
-    // Only the visible clip plays (saves battery); the old one stops after the fade
+    // Only the visible clip plays (saves battery); the old one stops after the fade.
+    // The new clip starts from its first frame while it fades in over the old one.
     const nextVideo = next.querySelector('video');
-    if (nextVideo) nextVideo.play().catch(function () {});
+    if (nextVideo) {
+      if (nextVideo.paused) nextVideo.currentTime = 0;
+      if (!document.body.classList.contains('winnie-hidden')) nextVideo.play().catch(function () {});
+    }
     if (previous) {
       const oldVideo = previous.querySelector('video');
       if (oldVideo) setTimeout(function () { if (previous !== layers[activeName]) oldVideo.pause(); }, FADE_MS);
@@ -250,6 +289,10 @@
   const BLINK_MS = 1500;
 
   function slowBlink() {
+    const clipName = layerName('blink');
+    const clipLayer = clipName && layers[clipName];
+    const clip = clipLayer && clipLayer.querySelector('video');
+    if (clip) return blinkClip(clipLayer, clip);
     return new Promise(function (resolve) {
       const name = layerName('blink');          // blink picture for this look, if any
       const blink = name && layers[name];
@@ -262,6 +305,56 @@
       }, BLINK_MS - 500);
     });
   }
+
+  // With a blink clip: it fades in over him, plays once, and fades back out
+  function blinkClip(layer, video) {
+    return new Promise(function (resolve) {
+      video.currentTime = 0;
+      video.play().catch(function () {});
+      layer.classList.add('is-active');
+      const length = (video.duration && isFinite(video.duration) ? video.duration : 3) * 1000;
+      setTimeout(function () {
+        layer.classList.remove('is-active');
+        setTimeout(function () { video.pause(); resolve(); }, 500);
+      }, Math.max(800, length - 500));
+    });
+  }
+
+  // ---------- Soft contact shadow, sized to the pose that's showing ----------
+  const shadow = winnie.querySelector('.winnie-shadow');
+  const SHADOW_SHARE = { loaf: 0.72, groom: 0.62, sleep: 0.86, walk: 0.7, blink: 0.72 };
+
+  function updateShadow() {
+    const layer = activeName && layers[activeName];
+    const video = layer && layer.querySelector('video');
+    if (!video || !video.offsetWidth) { shadow.style.removeProperty('--shadow-w'); return; }
+    shadow.style.setProperty('--shadow-w', Math.round(video.offsetWidth * (SHADOW_SHARE[current] || 0.72)) + 'px');
+  }
+
+  // ---------- Walking with the walk clip ----------
+  // How fast he moves (page pixels per second) so his steps match the ground,
+  // and how to play the clip for a quicker walk home.
+  function clipWalkSpeed() {
+    const layer = layers[layerName('walk')];
+    const video = layer && layer.querySelector('video');
+    if (!video || !video.offsetWidth) return null;
+    return video.offsetWidth * WALK_STRIDE;
+  }
+  function setWalkRate(rate) {
+    const layer = layers[layerName('walk')];
+    const video = layer && layer.querySelector('video');
+    if (video) video.playbackRate = Math.max(0.5, Math.min(2, rate));
+  }
+
+  // ---------- No playing while he's hidden (saves battery) ----------
+  new MutationObserver(function () {
+    const hidden = document.body.classList.contains('winnie-hidden');
+    const layer = activeName && layers[activeName];
+    const video = layer && layer.querySelector('video');
+    if (!video) return;
+    if (hidden) video.pause();
+    else video.play().catch(function () {});
+  }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
   // ---------- Calm at work: change pose every 10–20 seconds ----------
   let calmTimer = null;
@@ -328,6 +421,10 @@
     setLook: setLook,
     hasCostume: hasCostume,
     hasPose: function (pose) { return !!layerName(pose); },   // in the current look
+    clipWalkSpeed: clipWalkSpeed,      // null if there's no walk clip
+    setWalkRate: setWalkRate,
+    walkFacesRight: WALK_CLIP_FACES !== 'left',
+    get hasClips() { return clipVideos.length > 0; },
     get pose() { return current; },
     get look() { return look; },
     get poses() { return availablePoses(); },
