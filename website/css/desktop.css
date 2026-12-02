@@ -1,19 +1,19 @@
 /* ==========================================================
    These Days — simulated Mac desktop
-   desktop.css: wallpaper, menu bar, menu, app window, Dock,
-   and Winnie's home spot.
+   desktop.css: the screenshots, invisible click areas, the paw
+   icon and its menu, Winnie's home spot, calibration overlay.
    ========================================================== */
 
 /* ---------- Shared settings (change these to tweak the look) ---------- */
 :root {
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --menubar-h: 28px;          /* height of the top menu bar */
-  --dock-icon: 58px;          /* size of each Dock icon */
+  --menubar-h: 28px;          /* height of the menu bar (set from js/config.js) */
   --ease: cubic-bezier(.4, 0, .2, 1);   /* calm ease-in-out used everywhere */
   --accent: #2f7bf5;          /* highlight blue (menus, selection) */
   --text: #1d1d1f;
 
-  /* Winnie's home spot: distance from the right edge and from the bottom */
+  /* Winnie's home spot: distance from the right edge and from the bottom
+     (js/desktop.js sets these from winnieHome in js/config.js) */
   --winnie-right: 72px;
   --winnie-bottom: 104px;
   --winnie-width: 220px;       /* the box Winnie is fitted into */
@@ -54,80 +54,54 @@ button {
   overflow: hidden;
 }
 
-/* ---------- 1. Wallpaper: layered soft gradients (warm dusk) ---------- */
-.wallpaper {
+/* ---------- 1. The screenshots (stacked; js/desktop.js sizes them) ---------- */
+.screens {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(1100px 760px at 12% 18%, rgba(255, 205, 170, .95) 0%, transparent 62%),
-    radial-gradient(1000px 820px at 88% 22%, rgba(206, 186, 238, .9) 0%, transparent 60%),
-    radial-gradient(1500px 900px at 55% 115%, rgba(132, 170, 222, .95) 0%, transparent 66%),
-    linear-gradient(160deg, #f4dac6 0%, #c7b4dc 52%, #8fa6d4 100%);
+  z-index: 0;
+  background: #000;
 }
-
-/* ---------- 2. Menu bar ---------- */
-#menubar {
+.screen {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: var(--menubar-h);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 8px 0 10px;
-  background: rgba(255, 255, 255, .34);
-  -webkit-backdrop-filter: blur(24px) saturate(1.6);
-  backdrop-filter: blur(24px) saturate(1.6);
-  box-shadow: 0 .5px 0 rgba(0, 0, 0, .08);
-  font-size: 13.5px;
+  display: block;
+  max-width: none;
+  opacity: 0;
+  z-index: 0;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  transition: opacity .65s var(--ease);
+}
+.screen.is-previous { opacity: 1; z-index: 1; transition: none; }   /* the old one waits underneath */
+.screen.is-active   { opacity: 1; z-index: 2; }                     /* the new one fades in on top */
+.screen.no-fade     { transition: none; }
+
+/* ---------- 2. Invisible click areas over real buttons ---------- */
+.hotspots { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+.hotspot {
+  position: absolute;
+  display: none;
+  pointer-events: auto;
+  border-radius: 6px;
+}
+.hotspot.is-active { display: block; }
+
+/* ---------- 3. The paw icon in the real menu bar ---------- */
+.menubar-paw {
+  position: absolute;
   z-index: 50;
-  transition: transform .55s var(--ease);
-}
-
-.menubar-left,
-.menubar-right {
-  display: flex;
-  align-items: center;
-  height: 100%;
-}
-
-.menu-item {
-  height: 22px;
-  line-height: 22px;
-  padding: 0 9px;
+  display: grid;
+  place-items: center;
   border-radius: 5px;
+  color: rgba(0, 0, 0, .85);          /* macOS menu bar icons: plain monochrome */
+  transition: opacity .4s var(--ease);
 }
-
-.menu-app { font-weight: 700; }
-
-.system-glyph {
-  display: flex;
-  align-items: center;
-  padding: 0 10px 0 8px;
-}
-.system-glyph svg { width: 15px; height: 15px; }
-
-/* Icons on the right side of the menu bar */
-.status-item {
-  height: 22px;
-  padding: 0 7px;
-  display: flex;
-  align-items: center;
-  border-radius: 5px;
-}
-.status-item svg { width: 16px; height: 16px; }
-.status-item svg.battery { width: 26px; height: 13px; }
-
-/* The paw gets a soft highlight while its menu is open (like real macOS) */
-#paw-button.is-active { background: rgba(0, 0, 0, .12); }
-#paw-button svg { width: 17px; height: 17px; }
-
-.clock {
-  padding: 0 8px 0 10px;
-  font-variant-numeric: tabular-nums;
-  white-space: pre;
-}
+.menubar-paw.is-light { color: #fff; }
+.menubar-paw svg { width: var(--paw-size, 17px); height: var(--paw-size, 17px); }
+/* Soft highlight while its menu is open (like real macOS) */
+.menubar-paw.is-active { background: rgba(0, 0, 0, .12); }
+.menubar-paw.is-light.is-active { background: rgba(255, 255, 255, .22); }
+/* No menu bar in full screen */
+#desktop[data-window="fullscreen"] .menubar-paw { opacity: 0; pointer-events: none; }
 
 /* ---------- The These Days dropdown menu ---------- */
 .dropdown {
@@ -187,53 +161,7 @@ button {
   background: rgba(0, 0, 0, .1);
 }
 
-/* ---------- 3. The app window ---------- */
-.window {
-  position: absolute;
-  top: 58px;
-  left: max(48px, 5vw);
-  /* leaves the bottom-right corner free for Winnie */
-  width: min(1240px, calc(100vw - 440px));
-  height: min(780px, calc(100vh - 58px - 124px));
-  display: flex;
-  flex-direction: column;
-  border-radius: 12px;
-  overflow: hidden;
-  background: #fff;
-  box-shadow:
-    0 0 0 .5px rgba(0, 0, 0, .22),
-    0 24px 70px rgba(30, 20, 60, .26),
-    0 8px 20px rgba(30, 20, 60, .10);
-  z-index: 10;
-}
-
-/* Minimized or closed: hidden completely */
-.window.is-hidden { visibility: hidden; }
-
-/* Full screen: fills the whole screen; menu bar and Dock slide away */
-#desktop.is-fullscreen .window {
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  border-radius: 0;
-}
-#desktop.is-fullscreen #menubar { transform: translateY(-100%); }
-#desktop.is-fullscreen #dock    { transform: translate(-50%, 150%); }
-
-/* Title bar + toolbar */
-.titlebar {
-  flex: none;
-  height: 52px;
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  padding: 0 14px 0 18px;
-  background: #f6f6f8;
-  border-bottom: 1px solid #e4e4e9;
-}
-
-/* The three round window buttons */
+/* ---------- Round window buttons (used by the setup window) ---------- */
 .traffic { display: flex; gap: 8px; }
 .light {
   width: 12px;
@@ -259,241 +187,6 @@ button {
 .light svg .fill { fill: rgba(0, 0, 0, .55); stroke: none; }
 .traffic:hover .light svg { opacity: 1; }
 
-.window-title { display: flex; flex-direction: column; line-height: 1.15; min-width: 140px; }
-.title-main { font-size: 13.5px; font-weight: 600; }
-.title-sub  { font-size: 11.5px; color: #8a8a92; }
-
-.toolbar {
-  display: flex;
-  gap: 2px;
-  margin: 0 auto;               /* centers the tools */
-  padding: 3px;
-  border-radius: 8px;
-  background: #ececf1;
-}
-.tool {
-  width: 32px;
-  height: 26px;
-  display: grid;
-  place-items: center;
-  border-radius: 6px;
-  color: #55555c;
-}
-.tool.is-active { background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .1); color: var(--text); }
-.tool svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-
-.toolbar-right { display: flex; align-items: center; gap: 12px; font-size: 12.5px; }
-.avatar {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  color: #fff;
-  font-weight: 600;
-  font-size: 11.5px;
-}
-.zoom-level { color: #6c6c73; }
-.share-button {
-  padding: 5px 14px;
-  border-radius: 7px;
-  background: var(--accent);
-  color: #fff;
-  font-weight: 600;
-}
-
-/* Window body: sidebar · canvas · inspector */
-.window-body { flex: 1; display: flex; min-height: 0; }
-
-.sidebar,
-.inspector {
-  flex: none;
-  padding: 12px 10px;
-  background: #f8f8fa;
-  font-size: 12.5px;
-  overflow: hidden;
-}
-.sidebar   { width: 214px; border-right: 1px solid #e7e7ec; }
-.inspector { width: 236px; border-left: 1px solid #e7e7ec; }
-
-.panel-heading {
-  padding: 4px 8px 6px;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: #8a8a92;
-}
-.panel-heading.spaced { margin-top: 14px; }
-
-.layer {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 26px;
-  padding: 0 8px;
-  border-radius: 6px;
-  color: #3a3a40;
-  white-space: nowrap;
-}
-.layer.indent { padding-left: 24px; }
-.layer.is-page:first-of-type { font-weight: 600; }
-.layer.is-selected { background: #e2ecff; color: #1a5fd6; }
-
-.layer-icon {
-  width: 12px;
-  height: 12px;
-  flex: none;
-  border-radius: 3px;
-  border: 1.5px solid currentColor;
-  opacity: .55;
-}
-.layer-icon.round { border-radius: 50%; }
-.layer-icon.frame { border-style: dashed; }
-.layer-icon.text  { border: 0; border-top: 2px solid currentColor; border-radius: 0; height: 8px; }
-
-/* Canvas: light grey with a faint dot grid */
-.canvas {
-  flex: 1;
-  position: relative;
-  overflow: hidden;
-  background:
-    radial-gradient(circle, #d3d3da 1px, transparent 1.3px) 0 0 / 22px 22px,
-    #ededf1;
-}
-
-.artboard {
-  position: absolute;
-  background: #fff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, .08), 0 10px 30px rgba(0, 0, 0, .06);
-}
-.artboard-label {
-  position: absolute;
-  top: -20px;
-  left: 0;
-  font-size: 11px;
-  color: #8a8a92;
-  white-space: nowrap;
-}
-.ab-cover { left: 7%;  top: 13%; width: 57%; aspect-ratio: 16 / 10; }
-.ab-story { left: 70%; top: 13%; width: 22%; aspect-ratio: 9 / 16; }
-
-/* Placeholder design inside the big artboard */
-.hero {
-  position: relative;
-  height: 60%;
-  overflow: hidden;
-  background: linear-gradient(170deg, #ffd9bd 0%, #f6b9c6 55%, #c9b4ec 100%);
-}
-.sun {
-  position: absolute;
-  right: 12%;
-  top: 16%;
-  width: 22%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 40%, #fff6e6, #ffd3a0);
-  opacity: .95;
-}
-.hill {
-  position: absolute;
-  bottom: -40%;
-  border-radius: 50%;
-  aspect-ratio: 2 / 1;
-}
-.hill-a { left: -10%; width: 80%; background: rgba(140, 120, 200, .45); }
-.hill-b { right: -20%; width: 90%; background: rgba(110, 100, 190, .5); bottom: -48%; }
-
-.headline-block {
-  position: absolute;
-  left: 7%;
-  top: 22%;
-  width: 50%;
-  padding: 2.5% 2%;
-  outline: 1.5px solid var(--accent);   /* the "selected" blue box */
-}
-.handle {
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  background: #fff;
-  border: 1.5px solid var(--accent);
-}
-.handle.tl { left: -4px;  top: -4px; }
-.handle.tr { right: -4px; top: -4px; }
-.handle.bl { left: -4px;  bottom: -4px; }
-.handle.br { right: -4px; bottom: -4px; }
-
-.bar {
-  height: 7px;
-  margin-bottom: 7px;
-  border-radius: 4px;
-  background: #e3e3e9;
-}
-.hero .bar { background: rgba(255, 255, 255, .92); }
-.bar-xl { height: 14px; width: 95%; }
-.bar-l  { height: 14px; width: 70%; margin-bottom: 0; }
-.bar.dark { background: #c9c9d2; height: 9px; }
-.w60 { width: 60%; } .w70 { width: 70%; } .w80 { width: 80%; } .w90 { width: 90%; }
-
-.copy { padding: 6% 7% 0; }
-.pill {
-  width: 26%;
-  height: 16px;
-  margin-top: 12px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #ff8a7a, #b98af2);
-}
-.pill.small { width: 50%; height: 12px; }
-
-.story-photo {
-  height: 55%;
-  background: linear-gradient(165deg, #cfe3ff, #a9c3f0 60%, #f6c9d6);
-}
-
-/* Inspector fields */
-.insp-section { padding: 8px 6px 10px; border-bottom: 1px solid #ececf0; }
-.insp-title { font-weight: 600; font-size: 11.5px; color: #55555c; margin-bottom: 7px; }
-.field-row { display: flex; gap: 6px; margin-top: 6px; }
-.field-row:first-of-type { margin-top: 0; }
-.field {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 26px;
-  padding: 0 8px;
-  border-radius: 6px;
-  background: #ededf1;
-  color: #2d2d33;
-  font-variant-numeric: tabular-nums;
-}
-.field span { color: #9a9aa2; }
-.field.wide em { margin-left: auto; font-style: normal; color: #9a9aa2; }
-.swatch { width: 14px; height: 14px; border-radius: 4px; background: #fff8f0; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15); }
-.toggle {
-  width: 26px !important;
-  height: 15px;
-  border-radius: 999px;
-  background: var(--accent);
-  position: relative;
-}
-.toggle::after {
-  content: "";
-  position: absolute;
-  right: 2px;
-  top: 2px;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: #fff;
-}
 
 /* ---------- 4. Winnie's home spot ---------- */
 #winnie-home {
@@ -503,99 +196,6 @@ button {
   width: var(--winnie-width);
   height: var(--winnie-height);
   z-index: 40;                 /* Winnie floats above app windows, like the real app */
-}
-
-/* ---------- 5. Dock ---------- */
-#dock {
-  position: absolute;
-  left: 50%;
-  bottom: 8px;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: flex-end;
-  gap: 6px;
-  padding: 6px 8px 9px;
-  border-radius: 22px;
-  background: rgba(255, 255, 255, .28);
-  -webkit-backdrop-filter: blur(28px) saturate(1.6);
-  backdrop-filter: blur(28px) saturate(1.6);
-  box-shadow:
-    inset 0 0 0 .5px rgba(255, 255, 255, .55),
-    0 0 0 .5px rgba(0, 0, 0, .12),
-    0 10px 30px rgba(30, 20, 60, .12);
-  z-index: 50;
-  transition: transform .55s var(--ease);
-}
-
-.dock-app {
-  position: relative;
-  width: var(--dock-icon);
-  height: var(--dock-icon);
-}
-
-.dock-icon {
-  width: 100%;
-  height: 100%;
-  display: grid;
-  place-items: center;
-  border-radius: 23%;
-  background: var(--bg);
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, .14),
-    0 4px 10px rgba(0, 0, 0, .08),
-    inset 0 0 0 .5px rgba(0, 0, 0, .08),
-    inset 0 1px 0 rgba(255, 255, 255, .35);
-  transition: transform .22s var(--ease);
-}
-.dock-app:hover .dock-icon { transform: translateY(-4px); }
-
-.dock-icon svg {
-  width: 54%;
-  height: 54%;
-  fill: none;
-  stroke: #fff;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.dock-icon.trash svg { stroke: #6b6f7a; }
-
-/* Small dot under apps that are "running" */
-.dock-app.is-running::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: -6px;
-  width: 4px;
-  height: 4px;
-  margin-left: -2px;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, .55);
-}
-
-/* App name tooltip on hover */
-.dock-label {
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + 14px);
-  transform: translateX(-50%);
-  padding: 4px 10px;
-  border-radius: 7px;
-  background: rgba(246, 246, 248, .9);
-  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .15), 0 4px 12px rgba(0, 0, 0, .12);
-  font-size: 13px;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity .15s;
-}
-.dock-app:hover .dock-label { opacity: 1; }
-
-.dock-sep {
-  width: 1px;
-  align-self: stretch;
-  margin: 4px 4px 1px;
-  background: rgba(0, 0, 0, .16);
 }
 
 /* ---------- Screen-sharing pill (scene 7) ---------- */
@@ -649,7 +249,62 @@ button {
 
 /* ---------- Reduced motion: keep things still, just fade ---------- */
 @media (prefers-reduced-motion: reduce) {
-  #menubar, #dock, .dock-icon, .dropdown, .share-pill { transition-duration: .01s; }
+  .dropdown, .share-pill { transition-duration: .01s; }
   .share-dot { animation: none; }
-  .dock-app:hover .dock-icon { transform: none; }
 }
+
+/* ---------- Calibration overlay (press D) ---------- */
+.calibrate {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  display: none;
+  font: 12px/1.45 ui-monospace, Menlo, monospace;
+}
+.calibrate.is-visible { display: block; }
+.cal-box {
+  position: absolute;
+  outline: 2px solid #ff2d75;
+  background: rgba(255, 45, 117, .18);
+}
+.cal-box.is-off { outline-style: dashed; outline-color: rgba(255, 45, 117, .5); background: none; }
+.cal-box.is-window { outline: 2px dashed #22a6ff; background: none; }
+.cal-box span,
+.cal-point span {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  margin-top: 3px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, .75);
+  color: #fff;
+  white-space: nowrap;
+}
+.cal-box.is-window span { top: 4px; left: 4px; margin: 0; }
+.cal-point {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  border: 2px solid #ff2d75;
+  background: rgba(255, 255, 255, .6);
+}
+.cal-point span { left: 50%; transform: translateX(-50%); margin-top: 6px; }
+.cal-info {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  transform: translateX(-50%);
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, .8);
+  color: #fff;
+  white-space: nowrap;
+}
+.cal-info small { color: rgba(255, 255, 255, .6); }
+.cal-warn { color: #ffb340; }
+.cal-ok { color: #6ee07a; }
+.cal-cursor { color: #9fd6ff; }

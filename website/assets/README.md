@@ -23,6 +23,11 @@ assets/
             (a file with "toy" in its name is used first)
   clips/    OPTIONAL short transparent videos (WebM), named like the PNGs,
             e.g. loaf.webm. If a clip exists it's used instead of the PNG.
+  desktop/  your real Mac screenshots (all three are needed):
+              desktop-app.png         the app window open
+              desktop-empty.png       same desktop, window minimized
+              desktop-fullscreen.png  the app in full screen
+            (stand-in/ holds the placeholders used until then)
 ```
 
 Until you add cutouts, the page shows a simple drawn placeholder cat.
@@ -40,6 +45,13 @@ Tips for cutouts that look good together:
 - Pick photos with similar lighting and a similar camera distance.
 - Choose photos where all of Winnie is visible (no paws cut off at the edge).
 - Bigger is better: the page shrinks images but never stretches them.
+
+## Desktop screenshots
+
+1. Pick one app for the demo and one wallpaper. Keep the bottom-right corner of the desktop empty (that's Winnie's home) and leave a gap in the menu bar icons for the paw.
+2. Press **⌘⇧3** for each screenshot: once with the window open, once after minimizing it (yellow button), once in full screen (green button). Don't move anything in between.
+3. Rename them `desktop-app.png`, `desktop-empty.png`, `desktop-fullscreen.png` and move them into `website/assets/desktop/`.
+4. Run **update-assets.command**, refresh Chrome, and press **D**. Point at each window button, the app's Dock icon and the gap for the paw; type the numbers into the `mine:` part of `website/js/config.js`.
 
 ## Photos for polaroids
 

@@ -1,181 +1,234 @@
 /* ==========================================================
-   These Days — simulated Mac desktop
-   desktop.js: makes the fake desktop interactive.
-     • the clock shows a fixed demo time
-     • the paw icon opens the These Days menu
-     • the window's buttons minimize / close / go full screen
-     • clicking Sketchbook in the Dock brings the window back
+   These Days — the Mac desktop, made of real screenshots
+   desktop.js:
+     • shows your screenshots full screen and crossfades between them
+         'app'        → desktop-app.png         (window open)
+         'empty'      → desktop-empty.png       (window minimized or closed)
+         'fullscreen' → desktop-fullscreen.png  (app in full screen)
+     • places invisible click areas over the real window buttons
+       and Dock icons (positions in js/config.js)
+     • draws the only fake thing on the menu bar: the These Days paw
+     • press D for the calibration overlay
 
-   Other parts of the prototype (Winnie, presenter mode) will
-   listen for the "desktop:window" event to know what the
-   window is doing, and can call window.Desktop.minimize() etc.
+   Other parts of the prototype listen for these events:
+     "desktop:window"  { state: 'open' | 'minimized' | 'closed' | 'fullscreen' }
+     "desktop:menu"    { item }   a paw-menu item was chosen
+     "desktop:share"              the "screen sharing" Dock icon was clicked
+   and can call window.Desktop.minimize() etc.
    ========================================================== */
 
 (function () {
   'use strict';
 
   // ---------- Settings you can change ----------
-  // The demo's "today": shown in the menu bar clock, and used to work out
-  // polaroid captions like "2 years ago". (Months count from 0: 10 = November.)
+  // The demo's "today": used to work out polaroid captions like "2 years ago".
+  // (Months count from 0: 10 = November.)
   const DEMO_NOW = new Date(2026, 10, 30, 9, 41);   // Monday 30 November 2026, 9:41 AM
-  const MOVE_MS = 560;                         // how long window animations take
-  const EASE = 'cubic-bezier(.4, 0, .2, 1)';   // calm ease-in-out
+  const FADE_MS = 650;                              // how long a crossfade between screenshots takes
+
+  const SETTINGS = window.SCREEN_SETTINGS;
+  const MANIFEST_SHOTS = (window.MANIFEST && window.MANIFEST.desktop) || {};
+  const NAMES = { app: 'desktop-app', empty: 'desktop-empty', fullscreen: 'desktop-fullscreen' };
+
+  // Your screenshots are used once all three are there; until then, the stand-ins.
+  const usingMine = Object.keys(NAMES).every(function (k) { return MANIFEST_SHOTS[NAMES[k]]; });
+  const S = usingMine ? SETTINGS.mine : SETTINGS.standIn;
+  function shotSrc(key) {
+    return usingMine ? MANIFEST_SHOTS[NAMES[key]] : 'assets/desktop/stand-in/' + NAMES[key] + '.png';
+  }
+  if (!usingMine) {
+    const missing = Object.keys(NAMES).filter(function (k) { return !MANIFEST_SHOTS[NAMES[k]]; })
+      .map(function (k) { return NAMES[k] + '.png'; });
+    console.info('These Days: using stand-in screenshots. Add to assets/desktop/: ' + missing.join(', ') +
+      ', then run update-assets.command.');
+  }
 
   // ---------- Elements on the page ----------
+  const root = document.documentElement;
   const desktop = document.getElementById('desktop');
-  const win = document.getElementById('app-window');
-  const dockSketchbook = document.querySelector('.dock-app[data-app="sketchbook"]');
+  const screensBox = document.getElementById('screens');
+  const hotspotsBox = document.getElementById('hotspots');
   const pawButton = document.getElementById('paw-button');
   const pawMenu = document.getElementById('paw-menu');
+  const calibrate = document.getElementById('calibrate');
 
-  // If the Mac is set to "Reduce motion", we use simple fades instead of movement
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Calibration overlay state (press D; drawn further down)
+  let calibrating = false;
+  let lastMouse = null;
 
-  // Menu bar clock, Mac style: "Mon Nov 30  9:41 AM"
-  function formatClock(d) {
-    const day = d.toLocaleDateString('en-US', { weekday: 'short' });
-    const month = d.toLocaleDateString('en-US', { month: 'short' });
-    const hour = d.getHours() % 12 || 12;
-    const minutes = String(d.getMinutes()).padStart(2, '0');
-    const ampm = d.getHours() < 12 ? 'AM' : 'PM';
-    return day + ' ' + month + ' ' + d.getDate() + '  ' + hour + ':' + minutes + ' ' + ampm;
-  }
-  document.getElementById('clock').textContent = formatClock(DEMO_NOW);
+  /* ==========================================================
+     Screenshot pixels → browser pixels
+     The screenshots are scaled to cover the browser (never stretched).
+     ========================================================== */
+  let fit = { scale: 1, x: 0, y: 0, width: 1920, height: 1080 };   // updated once the images load
 
-  // ---------- Window state ----------
-  // 'open' | 'minimized' | 'closed' | 'fullscreen'
-  let state = 'open';
-  let busy = false;   // true while an animation is running, so clicks can't overlap
-
-  // Remember the new state and tell the rest of the prototype about it
-  function setState(next) {
-    state = next;
-    desktop.dataset.window = next;
-    document.dispatchEvent(new CustomEvent('desktop:window', { detail: { state: next } }));
-  }
-
-  // Run a Web Animation on the window and call `done` when it ends
-  function animateWindow(keyframes, done, duration) {
-    busy = true;
-    const anim = win.animate(keyframes, {
-      duration: duration || MOVE_MS,
-      easing: EASE,
-      fill: 'forwards',
-    });
-    anim.onfinish = function () {
-      if (done) done();
-      anim.cancel();      // remove the animation's leftover styles
-      busy = false;
+  function updateFit() {
+    const img = screens.app;
+    const iw = img.naturalWidth || 1920;
+    const ih = img.naturalHeight || 1080;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const scale = Math.max(vw / iw, vh / ih);
+    fit = {
+      scale: scale,
+      width: iw,
+      height: ih,
+      x: (vw - iw * scale) / 2,                         // cut evenly left/right
+      y: (vh - ih * scale) * (SETTINGS.anchorY ?? 0.5), // top/bottom: see anchorY in config.js
     };
   }
 
-  // The transform that shrinks the window into its Dock icon
-  function transformToDock() {
-    const from = win.getBoundingClientRect();
-    const to = dockSketchbook.getBoundingClientRect();
-    const dx = (to.left + to.width / 2) - (from.left + from.width / 2);
-    const dy = (to.top + to.height / 2) - (from.top + from.height / 2);
-    const scale = to.width / from.width;
-    return 'translate(' + dx + 'px, ' + dy + 'px) scale(' + scale + ')';
+  // A point on the screenshot → a point in the browser
+  function toScreen(x, y) {
+    return { x: fit.x + x * fit.scale, y: fit.y + y * fit.scale };
+  }
+  // A box [left, top, width, height] on the screenshot → a box in the browser
+  function boxToScreen(box) {
+    const p = toScreen(box[0], box[1]);
+    return { left: p.x, top: p.y, width: box[2] * fit.scale, height: box[3] * fit.scale,
+             right: p.x + box[2] * fit.scale, bottom: p.y + box[3] * fit.scale };
   }
 
-  // ---------- Minimize: window shrinks into the Dock ----------
-  function minimize() {
-    if (busy || state !== 'open') return;
-    const frames = reduceMotion
-      ? [{ opacity: 1 }, { opacity: 0 }]
-      : [{ transform: 'none', opacity: 1 }, { transform: transformToDock(), opacity: 0 }];
-    animateWindow(frames, function () {
-      win.classList.add('is-hidden');
-      setState('minimized');
+  /* ==========================================================
+     The three screenshots, stacked
+     ========================================================== */
+  const screens = {};
+  Object.keys(NAMES).forEach(function (key) {
+    const img = document.createElement('img');
+    img.className = 'screen';
+    img.alt = '';
+    img.draggable = false;
+    img.dataset.screen = key;
+    img.src = shotSrc(key);
+    img.addEventListener('load', layout);
+    img.addEventListener('error', function () {
+      console.warn('These Days: could not load ' + img.src);
     });
+    screensBox.appendChild(img);
+    screens[key] = img;
+  });
+
+  let currentScreen = 'app';
+  screens.app.classList.add('is-active');
+
+  // Fade the new screenshot in on top of the old one (no dip in between)
+  function showScreen(key, instant) {
+    if (key === currentScreen) return;
+    const from = screens[currentScreen];
+    const to = screens[key];
+    Object.values(screens).forEach(function (img) { img.classList.remove('is-previous'); });
+    from.classList.remove('is-active');
+    from.classList.add('is-previous');          // stays fully visible underneath…
+    to.classList.toggle('no-fade', !!instant);
+    to.classList.add('is-active');              // …while this one fades in on top
+    currentScreen = key;
+    updateHotspots();
+    setTimeout(function () {
+      if (currentScreen === key) from.classList.remove('is-previous');
+    }, instant ? 0 : FADE_MS + 50);
   }
 
-  // ---------- Close: window gently fades away ----------
-  function close() {
-    if (busy || state !== 'open') return;
-    animateWindow([
-      { transform: 'none', opacity: 1 },
-      { transform: reduceMotion ? 'none' : 'scale(.96)', opacity: 0 },
-    ], function () {
-      win.classList.add('is-hidden');
-      setState('closed');
-    }, 260);
+  /* ==========================================================
+     Invisible click areas over the real buttons
+     Each one is only active on the screenshots where it exists.
+     ========================================================== */
+  const HOTSPOTS = [
+    { name: 'close',          on: ['app'],          action: function () { close(); } },
+    { name: 'minimize',       on: ['app'],          action: function () { minimize(); } },
+    { name: 'fullscreen',     on: ['app'],          action: function () { enterFullscreen(); } },
+    { name: 'exitFullscreen', on: ['fullscreen'],   action: function () { exitFullscreen(); } },
+    { name: 'appInDock',      on: ['empty'],        action: function () { restore(); } },
+    { name: 'share',          on: ['app', 'empty'], action: function () {
+        document.dispatchEvent(new CustomEvent('desktop:share'));
+      } },
+  ];
+
+  HOTSPOTS.forEach(function (spot) {
+    const el = document.createElement('button');
+    el.className = 'hotspot';
+    el.dataset.hotspot = spot.name;
+    el.setAttribute('aria-label', spot.name);
+    el.addEventListener('click', function (event) {
+      event.stopPropagation();
+      if (busy) return;
+      spot.action();
+    });
+    hotspotsBox.appendChild(el);
+    spot.el = el;
+  });
+
+  function placeHotspots() {
+    HOTSPOTS.forEach(function (spot) {
+      const box = S[spot.name];
+      spot.el.hidden = !box;
+      if (!box) return;
+      const r = boxToScreen(box);
+      Object.assign(spot.el.style, {
+        left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px',
+      });
+    });
+    updateHotspots();
   }
 
-  // ---------- Restore: bring the window back (from the Dock) ----------
-  function restore() {
-    if (busy || (state !== 'minimized' && state !== 'closed')) return;
-    const wasMinimized = state === 'minimized';
-    win.classList.remove('is-hidden');
-
-    let frames;
-    if (reduceMotion) {
-      frames = [{ opacity: 0 }, { opacity: 1 }];
-    } else if (wasMinimized) {
-      frames = [{ transform: transformToDock(), opacity: 0 }, { transform: 'none', opacity: 1 }];
-    } else {
-      frames = [{ transform: 'scale(.96)', opacity: 0 }, { transform: 'none', opacity: 1 }];
-    }
-    animateWindow(frames, null, wasMinimized ? MOVE_MS : 320);
-    setState('open');
+  function updateHotspots() {
+    HOTSPOTS.forEach(function (spot) {
+      spot.el.classList.toggle('is-active', spot.on.indexOf(currentScreen) !== -1);
+    });
+    drawCalibration();
   }
 
-  // ---------- Full screen ----------
-  // Trick ("FLIP"): measure the window, switch to the new layout, then
-  // animate from the old size/position to the new one so it glides.
-  function glideFrom(before) {
-    const after = win.getBoundingClientRect();
-    if (reduceMotion) {
-      animateWindow([{ opacity: 0.4 }, { opacity: 1 }], null, 300);
-      return;
-    }
-    const dx = before.left - after.left;
-    const dy = before.top - after.top;
-    const sx = before.width / after.width;
-    const sy = before.height / after.height;
-    animateWindow([
-      { transformOrigin: 'top left', transform: 'translate(' + dx + 'px, ' + dy + 'px) scale(' + sx + ', ' + sy + ')' },
-      { transformOrigin: 'top left', transform: 'none' },
-    ]);
+  /* ==========================================================
+     Window state
+     'open' | 'minimized' | 'closed' | 'fullscreen'
+     ========================================================== */
+  let state = 'open';
+  let busy = false;   // true during a crossfade, so clicks can't overlap
+
+  function setState(next, screenKey) {
+    state = next;
+    desktop.dataset.window = next;
+    busy = true;
+    showScreen(screenKey);
+    setTimeout(function () { busy = false; }, FADE_MS);
+    document.dispatchEvent(new CustomEvent('desktop:window', { detail: { state: next } }));
   }
 
-  function enterFullscreen() {
-    if (busy || state !== 'open') return;
-    const before = win.getBoundingClientRect();
-    desktop.classList.add('is-fullscreen');
-    glideFrom(before);
-    setState('fullscreen');
-  }
-
-  function exitFullscreen() {
-    if (busy || state !== 'fullscreen') return;
-    const before = win.getBoundingClientRect();
-    desktop.classList.remove('is-fullscreen');
-    glideFrom(before);
-    setState('open');
-  }
-
+  function minimize()        { if (!busy && state === 'open') setState('minimized', 'empty'); }
+  function close()           { if (!busy && state === 'open') setState('closed', 'empty'); }
+  function restore()         { if (!busy && (state === 'minimized' || state === 'closed')) setState('open', 'app'); }
+  function enterFullscreen() { if (!busy && state === 'open') { closeMenu(); setState('fullscreen', 'fullscreen'); } }
+  function exitFullscreen()  { if (!busy && state === 'fullscreen') setState('open', 'app'); }
   function toggleFullscreen() {
     if (state === 'fullscreen') exitFullscreen();
     else enterFullscreen();
   }
 
-  // ---------- Clicks on the window's three buttons ----------
-  win.querySelector('.traffic').addEventListener('click', function (event) {
-    const button = event.target.closest('[data-action]');
-    if (!button) return;
-    const action = button.dataset.action;
-    if (action === 'minimize') minimize();
-    if (action === 'close') close();
-    if (action === 'fullscreen') toggleFullscreen();
-  });
+  // The app window's outline in browser pixels (Winnie never roams over it)
+  function windowRect() {
+    return boxToScreen(S.appWindow);
+  }
 
-  // Clicking Sketchbook in the Dock brings the window back
-  dockSketchbook.addEventListener('click', restore);
+  /* ==========================================================
+     The paw icon in the real menu bar + its menu
+     ========================================================== */
+  pawButton.classList.toggle('is-light', S.paw.color === 'light');
 
-  // ---------- These Days menu (the paw) ----------
+  function placePaw() {
+    const c = toScreen(S.paw.x, S.paw.y);
+    const icon = S.paw.size * fit.scale;
+    const w = icon + 14 * fit.scale;                  // a little padding, like other status icons
+    const h = Math.min(S.menuBarHeight - 4, icon + 8) * fit.scale;
+    Object.assign(pawButton.style, {
+      left: (c.x - w / 2) + 'px',
+      top: (c.y - h / 2) + 'px',
+      width: w + 'px',
+      height: h + 'px',
+    });
+    pawButton.style.setProperty('--paw-size', icon + 'px');
+  }
+
   function openMenu() {
+    if (state === 'fullscreen') return;            // no menu bar in full screen
     const paw = pawButton.getBoundingClientRect();
     // Sit under the paw, but never run off the right edge of the screen
     const maxLeft = window.innerWidth - pawMenu.offsetWidth - 8;
@@ -195,8 +248,7 @@
     else openMenu();
   });
 
-  // Choosing a menu item closes the menu, and announces which item was picked.
-  // (Later steps listen for "desktop:menu" to make each item do something.)
+  // Choosing a menu item closes the menu, and announces which item was picked
   pawMenu.addEventListener('click', function (event) {
     const item = event.target.closest('[data-menu]');
     if (!item) return;
@@ -209,14 +261,112 @@
     if (!pawMenu.contains(event.target)) closeMenu();
   });
 
-  // Esc closes the menu, or leaves full screen
+  /* ==========================================================
+     Laying everything out (on load and when the browser resizes)
+     ========================================================== */
+  function layout() {
+    updateFit();
+
+    // Screenshots: scaled to cover the browser
+    Object.values(screens).forEach(function (img) {
+      const iw = img.naturalWidth || fit.width;
+      const ih = img.naturalHeight || fit.height;
+      Object.assign(img.style, {
+        left: fit.x + 'px', top: fit.y + 'px',
+        width: iw * fit.scale + 'px', height: ih * fit.scale + 'px',
+      });
+    });
+
+    // Menu bar height (the paw menu and sharing pill sit just below it)
+    root.style.setProperty('--menubar-h', Math.max(0, fit.y + S.menuBarHeight * fit.scale) + 'px');
+
+    // Winnie's home spot: his box is centered on the ground point
+    const ground = toScreen(S.winnieHome.x, S.winnieHome.y);
+    const boxWidth = parseFloat(getComputedStyle(root).getPropertyValue('--winnie-width')) || 220;
+    root.style.setProperty('--winnie-right', Math.round(window.innerWidth - ground.x - boxWidth / 2) + 'px');
+    root.style.setProperty('--winnie-bottom', Math.round(window.innerHeight - ground.y) + 'px');
+
+    placePaw();
+    placeHotspots();
+  }
+
+  window.addEventListener('resize', layout);
+  layout();
+
+  /* ==========================================================
+     Calibration overlay (press D)
+     Shows the click areas, the app window outline, Winnie's
+     ground point, and the cursor's position in screenshot pixels.
+     ========================================================== */
+  function drawCalibration() {
+    if (!calibrating) return;
+    let html = '';
+    HOTSPOTS.forEach(function (spot) {
+      const box = S[spot.name];
+      if (!box) return;
+      const r = boxToScreen(box);
+      const live = spot.on.indexOf(currentScreen) !== -1;
+      html += '<div class="cal-box' + (live ? '' : ' is-off') + '" style="left:' + r.left + 'px;top:' + r.top +
+        'px;width:' + r.width + 'px;height:' + r.height + 'px"><span>' + spot.name + '</span></div>';
+    });
+    if (state !== 'fullscreen') {
+      const w = boxToScreen(S.appWindow);
+      html += '<div class="cal-box is-window" style="left:' + w.left + 'px;top:' + w.top + 'px;width:' +
+        w.width + 'px;height:' + w.height + 'px"><span>appWindow</span></div>';
+    }
+    const g = toScreen(S.winnieHome.x, S.winnieHome.y);
+    html += '<div class="cal-point" style="left:' + g.x + 'px;top:' + g.y + 'px"><span>winnieHome</span></div>';
+
+    // Info panel
+    const scaledUp = fit.scale > 1.001;
+    const cutW = Math.round(fit.width * fit.scale - window.innerWidth);
+    const cutH = Math.round(fit.height * fit.scale - window.innerHeight);
+    html += '<div class="cal-info">' +
+      '<b>' + (usingMine ? 'Your screenshots' : 'Stand-in screenshots') + '</b> · showing ' + NAMES[currentScreen] + '.png<br>' +
+      'Screenshot ' + fit.width + '×' + fit.height + ' · browser ' + window.innerWidth + '×' + window.innerHeight +
+      ' · scale ' + fit.scale.toFixed(3) + '<br>' +
+      (scaledUp ? '<span class="cal-warn">⚠ Scaled UP: will look soft. Use bigger screenshots or a smaller window.</span><br>' :
+                  '<span class="cal-ok">✓ Sharp (only scaled down)</span><br>') +
+      (cutW > 1 ? 'Cut off: ' + Math.round(cutW / fit.scale) + ' px left/right (screenshot pixels)<br>' : '') +
+      (cutH > 1 ? 'Cut off: ' + Math.round(cutH / fit.scale) + ' px top/bottom (screenshot pixels)<br>' : '') +
+      '<span class="cal-cursor">' + cursorText() + '</span>' +
+      '<br><small>Edit positions in js/config.js · press D to close</small></div>';
+    calibrate.innerHTML = html;
+  }
+
+  function cursorText() {
+    if (!lastMouse) return 'Point at something to see its position';
+    const x = Math.round((lastMouse.x - fit.x) / fit.scale);
+    const y = Math.round((lastMouse.y - fit.y) / fit.scale);
+    return 'Cursor: x ' + x + ', y ' + y;
+  }
+
+  document.addEventListener('mousemove', function (event) {
+    lastMouse = { x: event.clientX, y: event.clientY };
+    if (!calibrating) return;
+    const label = calibrate.querySelector('.cal-cursor');
+    if (label) label.textContent = cursorText();
+  });
+
+  function toggleCalibration() {
+    calibrating = !calibrating;
+    calibrate.classList.toggle('is-visible', calibrating);
+    if (calibrating) drawCalibration();
+    else calibrate.innerHTML = '';
+  }
+
+  /* ==========================================================
+     Keys: D = calibration, Esc = close menu / leave full screen
+     ========================================================== */
   document.addEventListener('keydown', function (event) {
+    if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
+    if (event.key === 'd' || event.key === 'D') toggleCalibration();
     if (event.key !== 'Escape') return;
     if (pawMenu.classList.contains('is-open')) closeMenu();
     else if (state === 'fullscreen') exitFullscreen();
   });
 
-  // ---------- Shared controls for later steps ----------
+  // ---------- Shared controls for other parts of the prototype ----------
   window.Desktop = {
     minimize: minimize,
     close: close,
@@ -226,7 +376,10 @@
     toggleFullscreen: toggleFullscreen,
     openMenu: openMenu,
     closeMenu: closeMenu,
+    windowRect: windowRect,
+    toScreen: toScreen,
     now: DEMO_NOW,
+    usingMine: usingMine,
     get state() { return state; },
   };
 })();

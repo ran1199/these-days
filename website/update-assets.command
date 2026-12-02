@@ -43,6 +43,7 @@ cutouts=(assets/winnie/*.png)
 clips=(assets/clips/*.webm)
 toys=(assets/toys/*.png)
 photos=(assets/photos/*.(jpg|jpeg|png|webp))
+shots=(assets/desktop/desktop-*.(png|jpg|jpeg))   # your Mac screenshots (not the stand-ins)
 
 {
   print "// Made by update-assets.command on $(date '+%Y-%m-%d %H:%M'). Don't edit by hand."
@@ -62,6 +63,11 @@ photos=(assets/photos/*.(jpg|jpeg|png|webp))
   for f in $toys; do print "    $(js $f),"; done
   print "  ],"
 
+  # Your desktop screenshots: desktop-app, desktop-empty, desktop-fullscreen
+  print "  desktop: {"
+  for f in $shots; do print "    $(js ${f:t:r:l}): $(js $f),"; done
+  print "  },"
+
   # Photos for the polaroids, with the date each was taken
   print "  photos: ["
   for f in $photos; do print "    { src: $(js $f), date: $(js "$(photo_date $f)") },"; done
@@ -75,6 +81,10 @@ print "  Winnie poses: ${#cutouts}   ${(j:, :)cutouts[@]:t}"
 print "  Clips:        ${#clips}   ${(j:, :)clips[@]:t}"
 print "  Toys:         ${#toys}   ${(j:, :)toys[@]:t}"
 print "  Photos:       ${#photos}"
+print "  Screenshots:  ${#shots}   ${(j:, :)shots[@]:t}"
+if (( ${#shots} > 0 && ${#shots} < 3 )); then
+  print "                (all three are needed: desktop-app, desktop-empty, desktop-fullscreen)"
+fi
 print ""
 print "  Done. Refresh the page in Chrome (⌘R)."
 print ""

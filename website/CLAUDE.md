@@ -41,28 +41,35 @@ assets/
     sweater.png    ← Winnie in a costume (for the weekly reveal)
   toys/
     toy.png        ← transparent cutout of a toy
-  clips/         ← OPTIONAL: short transparent videos (WebM with alpha) named like the PNGs,
+  clips/         ← short transparent videos (WebM, VP9 with alpha) named like the PNGs,
                    e.g. loaf.webm. If a clip exists, use it instead of the PNG.
+                   Made by the conversion script from raw-clips/ (see Section 11).
+  raw-clips/     ← my green-screen AI clips of Winnie (input to the conversion script)
+  desktop/       ← my real Mac screenshots (see Section 4):
+    desktop-app.png         ← the app window open
+    desktop-empty.png       ← the same desktop with the window minimized
+    desktop-fullscreen.png  ← the app in full screen
 ```
 
 - Browsers can't list a folder's files, so write a tiny script that scans `assets/` and writes a `manifest.js` listing the files. Tell me how to rerun it when I add photos.
 - **Until my assets are ready, use placeholders** so we can build everything now.
 - Tell me exactly how to make a cutout: open the photo in Photos or Preview → right-click Winnie → Copy Subject → paste into Preview → File > New from Clipboard → save as PNG.
 
-**Bringing still cutouts to life (when there's no clip):** subtle CSS animation only — slow breathing (tiny vertical scale), a gentle idle sway, a soft shadow under him, crossfades between poses. For walking, move the cutout across the screen with a slight bob, flipped to face the walking direction. Never jerky; calm and believable.
+**Bringing still cutouts to life (only when there's no clip):** subtle CSS animation only — slow breathing (tiny vertical scale), a gentle idle sway, a soft shadow under him, crossfades between poses. **Whenever a real clip exists, remove all CSS "cartoon" motion (bobbing, squash, sway, breathing)**; the footage moves on its own.
 
 ---
 
-## 4. The simulated desktop
+## 4. The desktop: my real screenshots (updated)
 
-A full-screen page that convincingly looks like a macOS desktop:
-- **Menu bar** at the top (Apple logo, an app name, a clock showing a fixed demo time) with a **These Days menu bar icon** (a small paw) that opens a menu.
-- **A pleasant wallpaper** (soft gradient is fine).
-- **A Dock** at the bottom with a few generic app icons (simple shapes; no real brand logos).
-- **One fake app window** (e.g. a design tool or notes app with placeholder content) that can be shown, minimized ("show desktop"), or made full screen.
-- Winnie in his **home spot** at the bottom-right, above the Dock.
-
-Keep the look clean and modern, close to macOS, without copying Apple's or any brand's logos.
+The desktop is **not drawn** any more. It is made of my real Mac screenshots in `assets/desktop/`:
+- `desktop-app.png` (app window open), `desktop-empty.png` (window minimized), `desktop-fullscreen.png` (app full screen).
+- Shown as full-screen layers, scaled to **fill** the browser at 1920×1080 with **no blur** (only ever scaled down, never up).
+- **Crossfade** between them for "show desktop" (app → empty), "window back" (empty → app) and "full screen" (app → fullscreen and back).
+- **Invisible clickable hotspots** over the real window buttons (close, minimize, full screen) and over the app's Dock icon (brings the window back).
+- The only thing drawn on top: the **These Days paw icon in the real menu bar**, matching macOS menu bar style (monochrome, same size as the other status icons). It opens the These Days menu.
+- Hotspot, paw and home-spot positions live in one settings file (`js/config.js`), measured in screenshot pixels. A calibration overlay (key **D**) shows them and the cursor's position.
+- Until my screenshots are in place, stand-in screenshots are used.
+- Winnie's **home spot** is at the bottom-right, above the Dock.
 
 ---
 
@@ -136,3 +143,15 @@ Stop after each step, tell me what to check, and wait for my "next."
 ## 10. Out of scope
 
 A real Mac app, real Photos access, real AI generation, accounts, payments, sound, mobile layout.
+
+---
+
+## 11. Realism pass (current work, replaces drawn visuals)
+
+Steps 1–5 of the build order are done; step 6 (presenter mode) comes after this pass. Do these one at a time and wait for my "next":
+
+1. **Real desktop.** Section 4: my screenshots as crossfading full-screen layers, invisible hotspots over the real window buttons, only the paw icon drawn in the menu bar.
+2. **Real Winnie.** A well-commented script converts my green-screen AI clips in `assets/raw-clips/` into transparent WebM (VP9 with alpha) using ffmpeg chroma key, with clean fur edges (despill + slight edge feather). Check whether ffmpeg is installed; if not, **ask me before installing it with Homebrew** and give me the steps. Play clips with `<video>` (muted, playsinline), crossfade between clips so there's never a jump, and add a soft realistic contact shadow under him. No CSS cartoon motion when a clip exists. Walking = the walk clip moving across the desktop at a speed that matches his steps, flipped for direction.
+3. **Real polaroid.** Real instant-film proportions: square photo, thicker bottom border, about **88 × 107** frame with a **79 × 79** image. Off-white paper with subtle grain, a soft layered shadow, slight tilt, a slightly warm film-like grade on the photo, and a "developing" animation where the photo fades in from pale grey-blue over ~3 seconds. Caption in a handwriting-style font **bundled locally** (no internet needed).
+
+After each step, tell me exactly what to look at and how it should look. Everything must keep working offline in Chrome.

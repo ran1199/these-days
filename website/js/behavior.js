@@ -4,7 +4,7 @@
        2 seconds he roams: walks somewhere new, sits, wanders again.
        When the window comes back, he heads home.
      • Scene 6: app goes full screen → he fades out; back → fades in.
-     • Scene 7: screen sharing starts (click "Calls" in the Dock)
+     • Scene 7: screen sharing starts (click the "share" Dock icon set in js/config.js)
        → a "You're sharing your screen" pill appears and he hides.
        "Stop sharing" → he returns.
      • Paw menu: "Hide Winnie / Show Winnie" and "Let Winnie roam".
@@ -25,7 +25,6 @@
 
   const home = document.getElementById('winnie-home');
   const winnie = document.getElementById('winnie');
-  const appWindow = document.getElementById('app-window');
   const W = window.Winnie;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -161,14 +160,10 @@
     return id === walkId;
   }
 
-  // The window's normal place on screen (even while it's minimized)
+  // The window's normal place on screen (even while it's minimized),
+  // from appWindow in js/config.js
   function windowBox() {
-    return {
-      left: appWindow.offsetLeft,
-      top: appWindow.offsetTop,
-      right: appWindow.offsetLeft + appWindow.offsetWidth,
-      bottom: appWindow.offsetTop + appWindow.offsetHeight,
-    };
+    return window.Desktop.windowRect();
   }
 
   function overlaps(a, b) {
@@ -304,7 +299,6 @@
      Screen sharing (scene 7)
      ========================================================== */
   const pill = document.getElementById('share-pill');
-  const callsApp = document.querySelector('.dock-app[data-app="calls"]');
   let sharing = false;
 
   function startSharing() {
@@ -312,7 +306,6 @@
     sharing = true;
     pill.classList.add('is-visible');
     pill.setAttribute('aria-hidden', 'false');
-    callsApp.classList.add('is-running');
     setTimeout(function () { if (sharing) hide('sharing'); }, SHARE_HIDE_DELAY_MS);
   }
 
@@ -321,11 +314,10 @@
     sharing = false;
     pill.classList.remove('is-visible');
     pill.setAttribute('aria-hidden', 'true');
-    callsApp.classList.remove('is-running');
     show('sharing');
   }
 
-  callsApp.addEventListener('click', startSharing);
+  document.addEventListener('desktop:share', startSharing);   // the "share" Dock icon
   document.getElementById('share-stop').addEventListener('click', stopSharing);
 
   /* ==========================================================

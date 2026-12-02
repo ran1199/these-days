@@ -17,50 +17,24 @@
      ============================================================ -->
 <div id="desktop" data-window="open">
 
-  <!-- 1. Wallpaper (a soft gradient, see desktop.css) -->
-  <div class="wallpaper"></div>
+  <!-- 1. The desktop itself: real Mac screenshots, stacked.
+          js/desktop.js crossfades between them (app open · desktop empty · full screen). -->
+  <div id="screens" class="screens"></div>
 
-  <!-- 2. Menu bar across the top -->
-  <header id="menubar">
-    <div class="menubar-left">
-      <!-- A neutral "system" glyph where the Apple logo would be (no brand logos) -->
-      <span class="menu-item system-glyph" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5c.7 4.6 2.9 6.8 7.5 7.5-4.6.7-6.8 2.9-7.5 7.5-.7-4.6-2.9-6.8-7.5-7.5 4.6-.7 6.8-2.9 7.5-7.5z" transform="translate(0 2)"/></svg>
-      </span>
-      <span class="menu-item menu-app">Sketchbook</span>
-      <span class="menu-item">File</span>
-      <span class="menu-item">Edit</span>
-      <span class="menu-item">View</span>
-      <span class="menu-item">Arrange</span>
-      <span class="menu-item">Window</span>
-      <span class="menu-item">Help</span>
-    </div>
+  <!-- 2. Invisible click areas over the real window buttons and Dock icon
+          (positions in js/config.js). Press D to see them. -->
+  <div id="hotspots" class="hotspots"></div>
 
-    <div class="menubar-right">
-      <!-- These Days menu bar icon: a small paw. Clicking it opens the menu below. -->
-      <button id="paw-button" class="status-item" aria-label="These Days" aria-haspopup="true">
-        <svg viewBox="0 0 24 24" fill="currentColor">
-          <ellipse cx="5.6" cy="10.4" rx="2.1" ry="2.6" transform="rotate(-20 5.6 10.4)"/>
-          <ellipse cx="9.6" cy="6.4" rx="2.2" ry="2.8" transform="rotate(-6 9.6 6.4)"/>
-          <ellipse cx="14.4" cy="6.4" rx="2.2" ry="2.8" transform="rotate(6 14.4 6.4)"/>
-          <ellipse cx="18.4" cy="10.4" rx="2.1" ry="2.6" transform="rotate(20 18.4 10.4)"/>
-          <path d="M12 11.4c-2.9 0-6 3.6-6 6.2 0 1.7 1.3 2.6 2.9 2.6 1.3 0 2-.6 3.1-.6s1.8.6 3.1.6c1.6 0 2.9-.9 2.9-2.6 0-2.6-3.1-6.2-6-6.2z"/>
-        </svg>
-      </button>
-      <!-- Generic status icons: battery, Wi-Fi, controls -->
-      <span class="status-item" aria-hidden="true">
-        <svg viewBox="0 0 28 14" class="battery"><rect x="1" y="1.5" width="22" height="11" rx="3" fill="none" stroke="currentColor" stroke-opacity=".45"/><rect x="3" y="3.5" width="15" height="7" rx="1.5" fill="currentColor"/><path d="M25 5v4" stroke="currentColor" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round"/></svg>
-      </span>
-      <span class="status-item" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3.5 9.5a12 12 0 0 1 17 0"/><path d="M6.5 12.8a7.6 7.6 0 0 1 11 0"/><path d="M9.6 16a3.2 3.2 0 0 1 4.8 0"/><circle cx="12" cy="18.6" r=".6" fill="currentColor"/></svg>
-      </span>
-      <span class="status-item" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="6" rx="3"/><circle cx="17.5" cy="8" r="1.6" fill="currentColor"/><rect x="3.5" y="13" width="17" height="6" rx="3"/><circle cx="6.5" cy="16" r="1.6" fill="currentColor"/></svg>
-      </span>
-      <!-- Fixed demo time (set in js/desktop.js) -->
-      <span id="clock" class="clock"></span>
-    </div>
-  </header>
+  <!-- 3. The only thing drawn on the real menu bar: the These Days paw -->
+  <button id="paw-button" class="menubar-paw" aria-label="These Days" aria-haspopup="true">
+    <svg viewBox="0 0 24 24" fill="currentColor">
+      <ellipse cx="5.6" cy="10.4" rx="2.1" ry="2.6" transform="rotate(-20 5.6 10.4)"/>
+      <ellipse cx="9.6" cy="6.4" rx="2.2" ry="2.8" transform="rotate(-6 9.6 6.4)"/>
+      <ellipse cx="14.4" cy="6.4" rx="2.2" ry="2.8" transform="rotate(6 14.4 6.4)"/>
+      <ellipse cx="18.4" cy="10.4" rx="2.1" ry="2.6" transform="rotate(20 18.4 10.4)"/>
+      <path d="M12 11.4c-2.9 0-6 3.6-6 6.2 0 1.7 1.3 2.6 2.9 2.6 1.3 0 2-.6 3.1-.6s1.8.6 3.1.6c1.6 0 2.9-.9 2.9-2.6 0-2.6-3.1-6.2-6-6.2z"/>
+    </svg>
+  </button>
 
   <!-- These Days dropdown menu (opens from the paw). Items come alive in later steps. -->
   <div id="paw-menu" class="dropdown" role="menu">
@@ -80,150 +54,14 @@
     <button class="dropdown-item" data-menu="help">Presenter shortcuts <span class="shortcut">H</span></button>
   </div>
 
-  <!-- "You're sharing your screen" pill (scene 7). Starts when you click Calls in the Dock. -->
+  <!-- "You're sharing your screen" pill (scene 7) -->
   <div id="share-pill" class="share-pill" aria-hidden="true">
     <span class="share-dot"></span>
     <span>You're sharing your screen</span>
     <button id="share-stop" class="share-stop">Stop sharing</button>
   </div>
 
-  <!-- 3. The fake app window: a design tool called "Sketchbook" -->
-  <section id="app-window" class="window" aria-label="Sketchbook window">
-
-    <!-- Title bar with the three window buttons and a toolbar -->
-    <div class="titlebar">
-      <div class="traffic">
-        <button class="light close" data-action="close" aria-label="Close">
-          <svg viewBox="0 0 12 12"><path d="M3.6 3.6l4.8 4.8M8.4 3.6L3.6 8.4"/></svg>
-        </button>
-        <button class="light minimize" data-action="minimize" aria-label="Minimize">
-          <svg viewBox="0 0 12 12"><path d="M3 6h6"/></svg>
-        </button>
-        <button class="light zoom" data-action="fullscreen" aria-label="Full screen">
-          <svg viewBox="0 0 12 12"><path class="fill" d="M3.3 8.7V4.6l4.1 4.1zM8.7 3.3v4.1L4.6 3.3z"/></svg>
-        </button>
-      </div>
-
-      <div class="window-title">
-        <span class="title-main">Winter Campaign</span>
-        <span class="title-sub">Edited</span>
-      </div>
-
-      <!-- Tool buttons (just for looks) -->
-      <div class="toolbar">
-        <span class="tool is-active"><svg viewBox="0 0 24 24"><path d="M6 4l12 7-5.5 1.5L10 18z"/></svg></span>
-        <span class="tool"><svg viewBox="0 0 24 24"><path d="M8 3v18M16 3v18M3 8h18M3 16h18"/></svg></span>
-        <span class="tool"><svg viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" rx="2"/></svg></span>
-        <span class="tool"><svg viewBox="0 0 24 24"><path d="M12 3l6 7-6 11-6-11z"/><circle cx="12" cy="11" r="1.5"/></svg></span>
-        <span class="tool"><svg viewBox="0 0 24 24"><path d="M6 5h12M12 5v14M9 19h6"/></svg></span>
-      </div>
-
-      <div class="toolbar-right">
-        <span class="avatar" style="background:#f7b267">L</span>
-        <span class="zoom-level">100%</span>
-        <span class="share-button">Share</span>
-      </div>
-    </div>
-
-    <!-- Window content: layers list · canvas · inspector -->
-    <div class="window-body">
-      <aside class="sidebar">
-        <div class="panel-heading">Pages</div>
-        <div class="layer is-page">Cover</div>
-        <div class="layer is-page">Social posts</div>
-        <div class="layer is-page">Email header</div>
-
-        <div class="panel-heading spaced">Layers</div>
-        <div class="layer"><span class="layer-icon frame"></span>Cover — 1440</div>
-        <div class="layer indent"><span class="layer-icon"></span>Hero image</div>
-        <div class="layer indent is-selected"><span class="layer-icon text"></span>Headline</div>
-        <div class="layer indent"><span class="layer-icon text"></span>Subhead</div>
-        <div class="layer indent"><span class="layer-icon round"></span>Sun</div>
-        <div class="layer indent"><span class="layer-icon"></span>Button</div>
-        <div class="layer"><span class="layer-icon frame"></span>Story — 1080</div>
-        <div class="layer indent"><span class="layer-icon"></span>Photo</div>
-        <div class="layer indent"><span class="layer-icon text"></span>Caption</div>
-      </aside>
-
-      <main class="canvas">
-        <!-- Big artboard -->
-        <div class="artboard ab-cover">
-          <div class="artboard-label">Cover — 1440 × 900</div>
-          <div class="hero">
-            <div class="sun"></div>
-            <div class="hill hill-a"></div>
-            <div class="hill hill-b"></div>
-            <!-- The selected headline, with a blue selection box and handles -->
-            <div class="headline-block">
-              <div class="bar bar-xl"></div>
-              <div class="bar bar-l"></div>
-              <span class="handle tl"></span><span class="handle tr"></span>
-              <span class="handle bl"></span><span class="handle br"></span>
-            </div>
-          </div>
-          <div class="copy">
-            <div class="bar dark w60"></div>
-            <div class="bar w80"></div>
-            <div class="bar w70"></div>
-            <div class="pill"></div>
-          </div>
-        </div>
-
-        <!-- Small story artboard -->
-        <div class="artboard ab-story">
-          <div class="artboard-label">Story — 1080 × 1920</div>
-          <div class="story-photo"></div>
-          <div class="copy">
-            <div class="bar dark w70"></div>
-            <div class="bar w90"></div>
-            <div class="bar w60"></div>
-            <div class="pill small"></div>
-          </div>
-        </div>
-      </main>
-
-      <aside class="inspector">
-        <div class="panel-heading">Design</div>
-
-        <div class="insp-section">
-          <div class="insp-title">Position</div>
-          <div class="field-row">
-            <div class="field"><span>X</span>96</div>
-            <div class="field"><span>Y</span>212</div>
-          </div>
-        </div>
-
-        <div class="insp-section">
-          <div class="insp-title">Size</div>
-          <div class="field-row">
-            <div class="field"><span>W</span>720</div>
-            <div class="field"><span>H</span>168</div>
-          </div>
-        </div>
-
-        <div class="insp-section">
-          <div class="insp-title">Text</div>
-          <div class="field wide">Display · Semibold</div>
-          <div class="field-row">
-            <div class="field"><span>Aa</span>72</div>
-            <div class="field"><span>↕</span>1.05</div>
-          </div>
-        </div>
-
-        <div class="insp-section">
-          <div class="insp-title">Fill</div>
-          <div class="field wide"><i class="swatch"></i>FFF8F0<em>100%</em></div>
-        </div>
-
-        <div class="insp-section">
-          <div class="insp-title">Effects</div>
-          <div class="field wide">Soft shadow<em class="toggle"></em></div>
-        </div>
-      </aside>
-    </div>
-  </section>
-
-  <!-- 4. Winnie's home spot (bottom-right, above the Dock).
+  <!-- Winnie's home spot (bottom-right, above the Dock; position set in js/config.js).
           js/winnie.js fills in his poses; css/winnie.css makes him breathe. -->
   <div id="winnie-home">
     <div id="winnie" aria-label="Winnie">
@@ -295,6 +133,9 @@
     </div>
   </section>
 
+  <!-- Calibration overlay (press D): shows click areas and cursor position in screenshot pixels -->
+  <div id="calibrate" class="calibrate" aria-hidden="true"></div>
+
   <!-- Scene 10: closing card -->
   <div id="closing-card" class="closing-card" aria-hidden="true">
     <div class="closing-inner">
@@ -304,77 +145,13 @@
     </div>
   </div>
 
-  <!-- 5. The Dock with generic app icons (no real brand logos) -->
-  <nav id="dock">
-    <div class="dock-app is-running" data-app="files">
-      <div class="dock-icon" style="--bg: linear-gradient(180deg,#63c6ff,#1f7bf0)">
-        <svg viewBox="0 0 24 24"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg>
-      </div>
-      <span class="dock-label">Files</span>
-    </div>
-    <div class="dock-app" data-app="browser">
-      <div class="dock-icon" style="--bg: linear-gradient(180deg,#72e3cc,#169e98)">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="3.8" ry="8.5"/><path d="M3.5 12h17"/></svg>
-      </div>
-      <span class="dock-label">Browser</span>
-    </div>
-    <div class="dock-app" data-app="mail">
-      <div class="dock-icon" style="--bg: linear-gradient(180deg,#ffad8f,#ef6459)">
-        <svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="M4 7.2l8 5.8 8-5.8"/></svg>
-      </div>
-      <span class="dock-label">Mail</span>
-    </div>
-    <div class="dock-app" data-app="notes">
-      <div class="dock-icon" style="--bg: linear-gradient(180deg,#aee79f,#4bb466)">
-        <svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/></svg>
-      </div>
-      <span class="dock-label">Notes</span>
-    </div>
-    <div class="dock-app" data-app="calendar">
-      <div class="dock-icon" style="--bg: linear-gradient(180deg,#cdb7ff,#7b5be4)">
-        <svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>
-      </div>
-      <span class="dock-label">Calendar</span>
-    </div>
-    <div class="dock-app" data-app="calls">
-      <div class="dock-icon" style="--bg: linear-gradient(180deg,#ffd36e,#f59e0b)">
-        <svg viewBox="0 0 24 24"><rect x="3" y="7" width="12.5" height="10" rx="2.5"/><path d="M15.5 10.5l5-3v9l-5-3z"/></svg>
-      </div>
-      <span class="dock-label">Calls</span>
-    </div>
-    <div class="dock-app" data-app="photos">
-      <div class="dock-icon" style="--bg: linear-gradient(180deg,#ffc7de,#ec74a4)">
-        <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17.5l5-5 4 4 2.5-2.5 4.5 4.5"/></svg>
-      </div>
-      <span class="dock-label">Photos</span>
-    </div>
-    <div class="dock-app is-running" data-app="sketchbook">
-      <div class="dock-icon" style="--bg: linear-gradient(135deg,#ffb36b,#ff6b8a 52%,#8a6bff)">
-        <svg viewBox="0 0 24 24"><path d="M12 3l6 7-6 11-6-11z"/><circle cx="12" cy="11" r="1.5"/><path d="M12 3v6.5"/></svg>
-      </div>
-      <span class="dock-label">Sketchbook</span>
-    </div>
-    <div class="dock-app" data-app="settings">
-      <div class="dock-icon" style="--bg: linear-gradient(180deg,#a9b1bd,#5d6676)">
-        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="#7c8595"/><circle cx="15" cy="12" r="2" fill="#7c8595"/><circle cx="7" cy="17" r="2" fill="#7c8595"/></svg>
-      </div>
-      <span class="dock-label">Settings</span>
-    </div>
-
-    <div class="dock-sep"></div>
-
-    <div class="dock-app" data-app="trash">
-      <div class="dock-icon trash" style="--bg: linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,.4))">
-        <svg viewBox="0 0 24 24"><path d="M5 7h14M9.5 7V5h5v2M7 7l1 12.5h8L17 7M10.5 10.5v6M13.5 10.5v6"/></svg>
-      </div>
-      <span class="dock-label">Trash</span>
-    </div>
-  </nav>
 
 </div>
 
 <!-- The list of your asset files (made by update-assets.command) -->
 <script src="assets/manifest.js"></script>
+<!-- Positions on the screenshots (edit this file after adding your screenshots) -->
+<script src="js/config.js"></script>
 <script src="js/desktop.js"></script>
 <script src="js/winnie.js"></script>
 <script src="js/polaroid.js"></script>
