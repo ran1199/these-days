@@ -50,18 +50,24 @@ Tips for cutouts that look good together:
 
 ## Video clips of Winnie (real footage)
 
-1. Export each clip from your AI video tool on a **solid green background** (blue works too). 3–6 seconds, calm motion, same lighting in every clip.
-2. Name each one after the pose and put it in `website/assets/raw-clips/`:
-   - `loaf.mp4` (sitting, breathing, the default), `groom.mp4`, `sleep.mp4`
-   - `walk.mp4`: walking **on the spot**, seen from the side (like on a treadmill). The page moves him across the desktop itself.
-   - `blink.mp4` (optional): a slow blink. Plays once when you click him.
-   - `sweater.mp4`, `sweater-sleep.mp4`… (optional): the costume look.
-   Looping clips look best when the first and last frames match.
-3. Double-click **convert-clips.command** in the `website` folder. A Terminal window shows each clip being converted (about 10–30 seconds each) and says "Done". Refresh Chrome (⌘R).
+Two kinds of clips work, and the converter tells them apart by itself:
+- **Phone videos of Winnie at home.** Keep the phone still (lean it on something), film him from his eye level, 3–7 seconds of calm moments. Winnie is cut out of every frame with Apple's built-in "Copy Subject" engine, and the camera is steadied so he doesn't drift. Nothing leaves your Mac.
+- **AI clips on a solid green (or blue) background.** The green is removed, including the green glow on his fur.
 
-If you see a green fringe around his fur, run it again with a stronger key: open Terminal, drag the `website` folder onto it after typing `cd ` and press Return, then run `SIMILARITY=0.17 ./convert-clips.command`. If parts of his fur disappear, use a lower number (e.g. `0.10`).
+1. Name each clip after the pose and put it in `website/assets/raw-clips/`:
+   - `loaf.mov`: sitting, the main one he always comes back to
+   - `stand.mov`, `groom.mov`, `sleep.mov`: calm poses he drifts into now and then (any you have)
+   - `walk.mov`: walking **sideways past the camera** (not toward it). For AI clips: walking on the spot, like on a treadmill. The page moves him across the desktop itself.
+   - `blink.mov` (optional): a slow blink. Plays once when you click him.
+   - `sweater.mov`, `sweater-sleep.mov`… (optional): the costume look.
+   Clips that don't fit a pose yet can wait in `raw-clips/not-used/` (the converter skips that folder).
+2. Double-click **convert-clips.command** in the `website` folder. A Terminal window shows each clip being converted (about 20–60 seconds each) and says "Done". Refresh Chrome (⌘R).
 
-Size and walking speed are set at the top of `js/winnie.js` (`CLIP_HEIGHT`, `WALK_STRIDE`, `WALK_CLIP_FACES`).
+Each clip loops by playing forward, then backward, so there's never a jump. If a clip starts with him walking into the shot, skip those seconds: in `convert-clips.command`, add the clip to the `START` line, e.g. `typeset -A START=( stand 1.2 loaf 0.5 )`.
+
+Green-screen only: if you see a green fringe around his fur, run it again with a stronger key: open Terminal, type `cd `, drag the `website` folder onto the window, press Return, then run `SIMILARITY=0.17 ./convert-clips.command`. If parts of his fur disappear, use a lower number (e.g. `0.10`).
+
+Size, where his paws are in each clip, and walking speed are set at the top of `js/winnie.js` (`CLIP_HEIGHT`, `CLIP_ANCHOR`, `WALK_STRIDE`, `WALK_CLIP_FACES`).
 
 ## Desktop screenshots
 

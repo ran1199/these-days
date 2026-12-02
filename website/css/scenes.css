@@ -84,8 +84,8 @@
 /* ---------- Winnie's toy ---------- */
 .toy {
   position: absolute;
-  /* just in front of him, to his left */
-  right: calc(var(--winnie-right) + var(--winnie-width) - 24px);
+  /* just to his left, clear of his tail */
+  right: calc(var(--winnie-right) + var(--winnie-width) + 18px);
   bottom: var(--winnie-bottom);
   width: 76px;
   height: 76px;

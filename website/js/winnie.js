@@ -20,11 +20,19 @@
   const CALM_MIN_MS = 10000;   // shortest wait before changing pose
   const CALM_MAX_MS = 20000;   // longest wait before changing pose
   const FADE_MS = 1600;        // crossfade length (matches .pose in winnie.css)
-  const CALM_POSES = ['loaf', 'groom', 'sleep'];
+  const CALM_POSES = ['loaf', 'stand', 'groom', 'sleep'];   // whichever of these exist are used
 
   // Real video clips (assets/clips/*.webm, made by convert-clips.command)
   const CLIP_HEIGHT = 170;          // how tall (in page pixels) he is in his loaf clip; other clips use the same scale
   const CLIP_SIZE = {};             // optional per-clip size fix, e.g. { sleep: 1.1 } if one clip looks too small
+  // Where his paws are in each clip, so he stands right on his home spot:
+  //   x      = middle of his paws, as a share of the clip's width (0 = left edge, 1 = right edge)
+  //   shadow = how wide his contact shadow is, as a share of the clip's width
+  // (Clips not listed here are centered.)
+  const CLIP_ANCHOR = {
+    loaf:  { x: 0.69, shadow: 0.56 },   // sitting, facing you, tail out to the left
+    stand: { x: 0.46, shadow: 0.62 },   // standing side-on, looking right
+  };
   const WALK_CLIP_FACES = 'right';  // which way he walks in walk.webm ('right' or 'left'); the page flips it as needed
   const WALK_STRIDE = 0.55;         // walking speed in body lengths per second. If his paws seem to
                                     // slide forward, lower it; if they slide backward, raise it.
@@ -147,6 +155,8 @@
       const k = clipScale * (CLIP_SIZE[v.dataset.name] || 1);
       v.style.width = Math.round(v.videoWidth * k) + 'px';
       v.style.height = Math.round(v.videoHeight * k) + 'px';
+      const anchor = CLIP_ANCHOR[v.dataset.name.replace(COSTUME + '-', '')];
+      v.style.transform = 'translateX(' + (-100 * (anchor ? anchor.x : 0.5)) + '%)';
     });
     updateShadow();
   }
@@ -322,13 +332,15 @@
 
   // ---------- Soft contact shadow, sized to the pose that's showing ----------
   const shadow = winnie.querySelector('.winnie-shadow');
-  const SHADOW_SHARE = { loaf: 0.72, groom: 0.62, sleep: 0.86, walk: 0.7, blink: 0.72 };
+  const SHADOW_SHARE = { loaf: 0.72, stand: 0.62, groom: 0.62, sleep: 0.86, walk: 0.7, blink: 0.72 };
 
   function updateShadow() {
     const layer = activeName && layers[activeName];
     const video = layer && layer.querySelector('video');
     if (!video || !video.offsetWidth) { shadow.style.removeProperty('--shadow-w'); return; }
-    shadow.style.setProperty('--shadow-w', Math.round(video.offsetWidth * (SHADOW_SHARE[current] || 0.72)) + 'px');
+    const anchor = CLIP_ANCHOR[video.dataset.name.replace(COSTUME + '-', '')];
+    const share = anchor ? anchor.shadow : (SHADOW_SHARE[current] || 0.72);
+    shadow.style.setProperty('--shadow-w', Math.round(video.offsetWidth * share) + 'px');
   }
 
   // ---------- Walking with the walk clip ----------
@@ -355,6 +367,15 @@
     if (hidden) video.pause();
     else video.play().catch(function () {});
   }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+  // Chrome pauses videos while the tab is in the background; resume when it's back
+  document.addEventListener('visibilitychange', function () {
+    const layer = activeName && layers[activeName];
+    const video = layer && layer.querySelector('video');
+    if (video && document.visibilityState === 'visible' && !document.body.classList.contains('winnie-hidden')) {
+      video.play().catch(function () {});
+    }
+  });
 
   // ---------- Calm at work: change pose every 10–20 seconds ----------
   let calmTimer = null;

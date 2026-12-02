@@ -40,7 +40,7 @@ window.SCREEN_SETTINGS = {
     share:           null,                   // no "call" app in your Dock: use key 7 for screen sharing
 
     appWindow: [66, 86, 1400, 1610],         // the Keynote window
-    winnieHome: { x: 2760, y: 1700 },        // bottom-right, just above the Dock
+    winnieHome: { x: 2700, y: 1700 },        // bottom-right, just above the Dock (room for him standing side-on)
   },
 
   // ---------- Stand-in screenshots (assets/desktop/stand-in/) ----------
