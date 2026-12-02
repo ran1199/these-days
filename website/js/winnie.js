@@ -43,7 +43,13 @@
       '<path d="M46 178c-6-44 22-74 64-74s70 30 64 74z" fill="url(#fur-loaf)"/>' +
       '<path d="M74 98l6-36 22 20z M146 98l-6-36-22 20z" fill="#b7a291"/>' +
       '<ellipse cx="110" cy="108" rx="40" ry="33" fill="#c3af9d"/>' +
-      '<path d="M92 110q7 6 14 0M114 110q7 6 14 0" fill="none" stroke="#4a3d35" stroke-width="2.4" stroke-linecap="round"/>' +
+      // open amber eyes (hidden during a slow blink)…
+      '<g class="eyes-open">' +
+      '<ellipse cx="99" cy="108" rx="5.6" ry="4.8" fill="#c99a45"/><ellipse cx="121" cy="108" rx="5.6" ry="4.8" fill="#c99a45"/>' +
+      '<ellipse cx="99" cy="108" rx="1.7" ry="4" fill="#2e2620"/><ellipse cx="121" cy="108" rx="1.7" ry="4" fill="#2e2620"/>' +
+      '<circle cx="100.8" cy="106.4" r="1.1" fill="#fff" opacity=".85"/><circle cx="122.8" cy="106.4" r="1.1" fill="#fff" opacity=".85"/></g>' +
+      // …and closed eyes (shown during a slow blink)
+      '<path class="eyes-closed" opacity="0" d="M93 109q6 5 12 0M115 109q6 5 12 0" fill="none" stroke="#4a3d35" stroke-width="2.4" stroke-linecap="round"/>' +
       '<path d="M107 120h6l-3 3z" fill="#8a6a60"/></svg>',
 
     // Sitting up, head tipped down toward a raised paw (grooming)
@@ -111,7 +117,8 @@
   }
 
   CALM_POSES.forEach(addPose);
-  const available = Object.keys(layers);   // the poses we can actually show
+  addPose('blink');   // optional: assets/winnie/blink.png (Winnie with his eyes closed)
+  const available = CALM_POSES.filter(function (p) { return layers[p]; });   // poses we can show
 
   // ---------- Switching pose (a soft crossfade) ----------
   let current = null;
@@ -140,6 +147,26 @@
       winnie.offsetWidth;                   // apply the change right now…
       winnie.classList.remove('no-fade');   // …then turn fades back on
     }
+  }
+
+  // ---------- Slow blink (a cat's "I love you") ----------
+  // He settles down a little while his eyes slowly close and reopen.
+  //  • placeholder drawing: the eyes really close
+  //  • real cutouts: if there's a blink.png, it fades in over him and back out
+  // Returns a Promise, so other code can wait for the blink to finish.
+  const BLINK_MS = 1500;
+
+  function slowBlink() {
+    return new Promise(function (resolve) {
+      const blink = layers.blink;
+      winnie.classList.add('is-blinking');
+      if (blink) blink.classList.add('is-active');
+      setTimeout(function () {
+        winnie.classList.remove('is-blinking');
+        if (blink) blink.classList.remove('is-active');
+        setTimeout(resolve, 500);     // let the eyes finish opening
+      }, BLINK_MS - 500);
+    });
   }
 
   // ---------- Calm at work: change pose every 10–20 seconds ----------
@@ -182,10 +209,14 @@
   // ---------- Controls for other parts of the prototype ----------
   window.Winnie = {
     setPose: setPose,
+    slowBlink: slowBlink,
     startCalm: startCalm,
     stopCalm: stopCalm,
     get pose() { return current; },
     poses: available,
     element: winnie,
+    usingPlaceholders: !hasRealAssets,
+    // The drawn placeholder of a pose, as SVG text (used for placeholder photos)
+    placeholderSvg: function (pose) { return PLACEHOLDERS[pose]; },
   };
 })();

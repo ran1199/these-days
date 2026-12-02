@@ -6,6 +6,7 @@
   <title>These Days — Winnie</title>
   <link rel="stylesheet" href="css/desktop.css">
   <link rel="stylesheet" href="css/winnie.css">
+  <link rel="stylesheet" href="css/polaroid.css">
 </head>
 <body>
 
@@ -223,6 +224,12 @@
     </div>
   </div>
 
+  <!-- Polaroid that floats up when you click Winnie (js/polaroid.js) -->
+  <figure id="polaroid" class="polaroid" aria-hidden="true">
+    <div class="polaroid-photo"><img alt="An older photo of Winnie"></div>
+    <figcaption class="polaroid-caption"></figcaption>
+  </figure>
+
   <!-- 5. The Dock with generic app icons (no real brand logos) -->
   <nav id="dock">
     <div class="dock-app is-running" data-app="files">
@@ -290,5 +297,6 @@
 <script src="assets/manifest.js"></script>
 <script src="js/desktop.js"></script>
 <script src="js/winnie.js"></script>
+<script src="js/polaroid.js"></script>
 </body>
 </html>

@@ -10,6 +10,8 @@ assets/
               sleep.png    curled up asleep
               groom.png    (optional) grooming
               walk.png     (optional) side view, standing or walking
+              blink.png    (optional) loaf pose with his eyes closed, used
+                           for the slow blink when you click him
               sweater.png  Winnie in his costume (weekly reveal)
   toys/     transparent cutout of a toy (PNG), e.g. toy.png
   clips/    OPTIONAL short transparent videos (WebM), named like the PNGs,

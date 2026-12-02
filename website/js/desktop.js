@@ -15,7 +15,9 @@
   'use strict';
 
   // ---------- Settings you can change ----------
-  const DEMO_CLOCK = 'Mon Nov 30  9:41 AM';   // fixed time shown in the menu bar
+  // The demo's "today": shown in the menu bar clock, and used to work out
+  // polaroid captions like "2 years ago". (Months count from 0: 10 = November.)
+  const DEMO_NOW = new Date(2026, 10, 30, 9, 41);   // Monday 30 November 2026, 9:41 AM
   const MOVE_MS = 560;                         // how long window animations take
   const EASE = 'cubic-bezier(.4, 0, .2, 1)';   // calm ease-in-out
 
@@ -29,7 +31,16 @@
   // If the Mac is set to "Reduce motion", we use simple fades instead of movement
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  document.getElementById('clock').textContent = DEMO_CLOCK;
+  // Menu bar clock, Mac style: "Mon Nov 30  9:41 AM"
+  function formatClock(d) {
+    const day = d.toLocaleDateString('en-US', { weekday: 'short' });
+    const month = d.toLocaleDateString('en-US', { month: 'short' });
+    const hour = d.getHours() % 12 || 12;
+    const minutes = String(d.getMinutes()).padStart(2, '0');
+    const ampm = d.getHours() < 12 ? 'AM' : 'PM';
+    return day + ' ' + month + ' ' + d.getDate() + '  ' + hour + ':' + minutes + ' ' + ampm;
+  }
+  document.getElementById('clock').textContent = formatClock(DEMO_NOW);
 
   // ---------- Window state ----------
   // 'open' | 'minimized' | 'closed' | 'fullscreen'
@@ -215,6 +226,7 @@
     toggleFullscreen: toggleFullscreen,
     openMenu: openMenu,
     closeMenu: closeMenu,
+    now: DEMO_NOW,
     get state() { return state; },
   };
 })();

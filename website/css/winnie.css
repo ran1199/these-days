@@ -94,6 +94,27 @@
   height: 100%;
 }
 
+/* ---------- Slow blink ---------- */
+#winnie { cursor: default; }
+#winnie-poses { transform-origin: 50% 100%; }
+
+/* He settles down a touch while blinking */
+#winnie.is-blinking #winnie-poses {
+  animation: slow-blink 1.5s ease-in-out;
+}
+/* Placeholder drawing: eyes slowly close, then reopen */
+.eyes-open,
+.eyes-closed { transition: opacity .45s var(--ease); }
+#winnie.is-blinking .eyes-open   { opacity: 0; }
+#winnie.is-blinking .eyes-closed { opacity: 1; }
+/* Real cutouts: an optional blink.png fades in over him more quickly */
+.pose[data-pose="blink"] { transition-duration: .5s; }
+
+@keyframes slow-blink {
+  0%, 100% { transform: none; filter: none; }
+  35%, 65% { transform: scale(1.008, .982); filter: brightness(.97); }
+}
+
 /* ---------- The motions (kept tiny on purpose) ---------- */
 @keyframes breathe {
   from { transform: scale(1, 1); }
@@ -116,6 +137,7 @@
 @media (prefers-reduced-motion: reduce) {
   .winnie-sway,
   .pose-breathe,
-  .winnie-shadow { animation: none; }
+  .winnie-shadow,
+  #winnie.is-blinking #winnie-poses { animation: none; }
   .pose { filter: none; }
 }
