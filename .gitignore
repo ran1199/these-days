@@ -1,0 +1,5 @@
+# Build output (re-created by ./build.sh)
+.build/
+build/
+.swiftpm/
+.DS_Store

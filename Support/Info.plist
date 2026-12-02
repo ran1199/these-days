@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  The app's "ID card". macOS reads this to know the app's name,
+  which program to run, and what to say when asking for Photos access.
+-->
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>
+    <string>These Days</string>
+    <key>CFBundleDisplayName</key>
+    <string>These Days</string>
+    <key>CFBundleIdentifier</key>
+    <string>local.thesedays.winnie</string>
+    <key>CFBundleExecutable</key>
+    <string>TheseDays</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>0.1</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>14.0</string>
+
+    <!-- Menu bar only: no Dock icon, no app menu. -->
+    <key>LSUIElement</key>
+    <true/>
+
+    <!-- Shown by macOS when the app first asks to read Photos (F11 copy). -->
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>We'll look for Winnie on this Mac. Photos without him stay right here.</string>
+
+    <key>NSHighResolutionCapable</key>
+    <true/>
+</dict>
+</plist>
