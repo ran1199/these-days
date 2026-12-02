@@ -16,7 +16,8 @@
   /* Winnie's home spot: distance from the right edge and from the bottom */
   --winnie-right: 72px;
   --winnie-bottom: 104px;
-  --winnie-width: 200px;
+  --winnie-width: 220px;       /* the box Winnie is fitted into */
+  --winnie-height: 180px;
 }
 
 /* ---------- Page basics ---------- */
@@ -492,9 +493,9 @@ button {
   right: var(--winnie-right);
   bottom: var(--winnie-bottom);
   width: var(--winnie-width);
+  height: var(--winnie-height);
   z-index: 40;                 /* Winnie floats above app windows, like the real app */
 }
-.placeholder-winnie { display: block; width: 100%; height: auto; }
 
 /* ---------- 5. Dock ---------- */
 #dock {

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>These Days — Winnie</title>
   <link rel="stylesheet" href="css/desktop.css">
+  <link rel="stylesheet" href="css/winnie.css">
 </head>
 <body>
 
@@ -212,29 +213,14 @@
   </section>
 
   <!-- 4. Winnie's home spot (bottom-right, above the Dock).
-          For now a simple placeholder; step 2 brings him to life. -->
-  <div id="winnie-home" aria-label="Winnie">
-    <svg class="placeholder-winnie" viewBox="0 0 200 160">
-      <defs>
-        <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#c8b4a2"/>
-          <stop offset="1" stop-color="#8e7867"/>
-        </linearGradient>
-        <filter id="soft"><feGaussianBlur stdDeviation="4"/></filter>
-      </defs>
-      <!-- soft contact shadow so he looks grounded -->
-      <ellipse cx="100" cy="148" rx="74" ry="8" fill="rgba(40,30,50,.28)" filter="url(#soft)"/>
-      <!-- tail wrapped around the front -->
-      <path d="M150 140c22 0 26-20 12-26" fill="none" stroke="#9a8472" stroke-width="12" stroke-linecap="round"/>
-      <!-- body (loaf) -->
-      <path d="M36 146c-6-44 22-74 64-74s70 30 64 74z" fill="url(#fur)"/>
-      <!-- ears + head -->
-      <path d="M64 66l6-36 22 20z M136 66l-6-36-22 20z" fill="#b7a291"/>
-      <ellipse cx="100" cy="76" rx="40" ry="33" fill="#c3af9d"/>
-      <!-- closed, content eyes + nose -->
-      <path d="M82 78q7 6 14 0M104 78q7 6 14 0" fill="none" stroke="#4a3d35" stroke-width="2.4" stroke-linecap="round"/>
-      <path d="M97 88h6l-3 3z" fill="#8a6a60"/>
-    </svg>
+          js/winnie.js fills in his poses; css/winnie.css makes him breathe. -->
+  <div id="winnie-home">
+    <div id="winnie" aria-label="Winnie">
+      <div class="winnie-shadow"></div>
+      <div class="winnie-sway">
+        <div id="winnie-poses"></div>
+      </div>
+    </div>
   </div>
 
   <!-- 5. The Dock with generic app icons (no real brand logos) -->
@@ -300,6 +286,9 @@
 
 </div>
 
+<!-- The list of your asset files (made by update-assets.command) -->
+<script src="assets/manifest.js"></script>
 <script src="js/desktop.js"></script>
+<script src="js/winnie.js"></script>
 </body>
 </html>

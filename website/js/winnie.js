@@ -1,0 +1,191 @@
+/* ==========================================================
+   These Days — Winnie
+   winnie.js: puts Winnie in his home spot and keeps him calm
+   while you work (scene 3): he breathes (CSS), and every
+   10–20 seconds gently changes pose: loaf ↔ groom ↔ sleep.
+
+   Where his pictures come from, for each pose:
+     1. a clip in assets/clips/<pose>.webm, if there is one
+     2. otherwise a cutout in assets/winnie/<pose>.png
+     3. if there are NO real cutouts at all yet, a drawn placeholder
+
+   Other parts of the prototype control him through window.Winnie.
+   ========================================================== */
+
+(function () {
+  'use strict';
+
+  // ---------- Settings you can change ----------
+  const CALM_MIN_MS = 10000;   // shortest wait before changing pose
+  const CALM_MAX_MS = 20000;   // longest wait before changing pose
+  const FADE_MS = 1600;        // crossfade length (matches .pose in winnie.css)
+  const CALM_POSES = ['loaf', 'groom', 'sleep'];
+
+  // ---------- What's in the assets folder (from assets/manifest.js) ----------
+  const manifest = window.MANIFEST || {};
+  const cutouts = manifest.winnie || {};
+  const clips = manifest.clips || {};
+  const hasRealAssets = Object.keys(cutouts).length + Object.keys(clips).length > 0;
+
+  const winnie = document.getElementById('winnie');
+  const stage = document.getElementById('winnie-poses');
+
+  // ---------- Placeholder drawings (used until real cutouts exist) ----------
+  // Same canvas for every pose (220 × 180), with the floor at the bottom.
+  const FUR = '<defs><linearGradient id="fur-PID" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="#c8b4a2"/><stop offset="1" stop-color="#8e7867"/></linearGradient></defs>';
+
+  const PLACEHOLDERS = {
+    // Sitting loaf, facing us, eyes softly closed
+    loaf:
+      '<svg viewBox="0 0 220 180" preserveAspectRatio="xMidYMax meet">' + FUR.replace('PID', 'loaf') +
+      '<path d="M160 172c22 0 26-20 12-26" fill="none" stroke="#9a8472" stroke-width="12" stroke-linecap="round"/>' +
+      '<path d="M46 178c-6-44 22-74 64-74s70 30 64 74z" fill="url(#fur-loaf)"/>' +
+      '<path d="M74 98l6-36 22 20z M146 98l-6-36-22 20z" fill="#b7a291"/>' +
+      '<ellipse cx="110" cy="108" rx="40" ry="33" fill="#c3af9d"/>' +
+      '<path d="M92 110q7 6 14 0M114 110q7 6 14 0" fill="none" stroke="#4a3d35" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<path d="M107 120h6l-3 3z" fill="#8a6a60"/></svg>',
+
+    // Sitting up, head tipped down toward a raised paw (grooming)
+    groom:
+      '<svg viewBox="0 0 220 180" preserveAspectRatio="xMidYMax meet">' + FUR.replace('PID', 'groom') +
+      '<path d="M146 174c26 2 34-18 20-30" fill="none" stroke="#9a8472" stroke-width="12" stroke-linecap="round"/>' +
+      '<path d="M76 178c-10-46 4-86 34-92 30 6 44 46 34 92z" fill="url(#fur-groom)"/>' +
+      '<path d="M78 66l0-32 20 20z M120 52l12-26 4 32z" fill="#b7a291"/>' +
+      '<ellipse cx="104" cy="74" rx="31" ry="26" transform="rotate(-14 104 74)" fill="#c3af9d"/>' +
+      '<path d="M90 74q6 5 12 0M108 70q6 5 12 0" fill="none" stroke="#4a3d35" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<path d="M118 126c8-16 4-30-8-36" fill="none" stroke="#bfa996" stroke-width="14" stroke-linecap="round"/>' +
+      '</svg>',
+
+    // Curled up asleep, head tucked, tail wrapped around
+    sleep:
+      '<svg viewBox="0 0 220 180" preserveAspectRatio="xMidYMax meet">' + FUR.replace('PID', 'sleep') +
+      '<ellipse cx="118" cy="150" rx="70" ry="29" fill="url(#fur-sleep)"/>' +
+      '<path d="M52 140l-6-22 18 12z M68 132l2-22 14 18z" fill="#b7a291"/>' +
+      '<circle cx="66" cy="152" r="25" fill="#c3af9d"/>' +
+      '<path d="M54 154q7 5 14 0" fill="none" stroke="#4a3d35" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<path d="M182 160c-8 18-80 22-104 10" fill="none" stroke="#9a8472" stroke-width="12" stroke-linecap="round"/>' +
+      '</svg>',
+  };
+
+  // ---------- Build one stacked layer per pose ----------
+  const layers = {};   // pose name → its layer element
+
+  function makeMedia(pose) {
+    if (clips[pose]) {
+      const video = document.createElement('video');
+      video.src = encodeURI(clips[pose]);
+      video.muted = true;          // never any sound
+      video.loop = true;
+      video.playsInline = true;
+      video.preload = 'auto';
+      return video;
+    }
+    if (cutouts[pose]) {
+      const img = new Image();
+      img.src = encodeURI(cutouts[pose]);
+      img.alt = '';
+      img.draggable = false;
+      return img;
+    }
+    if (!hasRealAssets && PLACEHOLDERS[pose]) {
+      const holder = document.createElement('div');
+      holder.innerHTML = PLACEHOLDERS[pose];
+      return holder.firstElementChild;
+    }
+    return null;                   // this pose isn't available
+  }
+
+  function addPose(pose) {
+    const media = makeMedia(pose);
+    if (!media) return;
+    const layer = document.createElement('div');
+    layer.className = 'pose';
+    layer.dataset.pose = pose;
+    const breathe = document.createElement('div');
+    breathe.className = 'pose-breathe';
+    breathe.appendChild(media);
+    layer.appendChild(breathe);
+    stage.appendChild(layer);
+    layers[pose] = layer;
+  }
+
+  CALM_POSES.forEach(addPose);
+  const available = Object.keys(layers);   // the poses we can actually show
+
+  // ---------- Switching pose (a soft crossfade) ----------
+  let current = null;
+
+  function setPose(pose, instant) {
+    const next = layers[pose];
+    if (!next || pose === current) return;
+    const previous = current && layers[current];
+
+    if (instant) winnie.classList.add('no-fade');
+    Object.keys(layers).forEach(function (name) {
+      layers[name].classList.toggle('is-active', name === pose);
+    });
+    winnie.dataset.pose = pose;
+    current = pose;
+
+    // Only the visible clip plays (saves battery); the old one stops after the fade
+    const nextVideo = next.querySelector('video');
+    if (nextVideo) nextVideo.play().catch(function () {});
+    if (previous) {
+      const oldVideo = previous.querySelector('video');
+      if (oldVideo) setTimeout(function () { if (current !== oldVideo.closest('.pose').dataset.pose) oldVideo.pause(); }, FADE_MS);
+    }
+
+    if (instant) {
+      winnie.offsetWidth;                   // apply the change right now…
+      winnie.classList.remove('no-fade');   // …then turn fades back on
+    }
+  }
+
+  // ---------- Calm at work: change pose every 10–20 seconds ----------
+  let calmTimer = null;
+
+  function randomBetween(min, max) {
+    return min + Math.random() * (max - min);
+  }
+
+  // From the loaf he drifts into grooming or sleep; from those, back to the loaf.
+  function pickNextPose() {
+    const others = available.filter(function (p) { return p !== current; });
+    if (current !== 'loaf' && layers.loaf) return 'loaf';
+    return others[Math.floor(Math.random() * others.length)];
+  }
+
+  function scheduleNext() {
+    clearTimeout(calmTimer);
+    calmTimer = setTimeout(function () {
+      setPose(pickNextPose());
+      scheduleNext();
+    }, randomBetween(CALM_MIN_MS, CALM_MAX_MS));
+  }
+
+  function startCalm() {
+    if (available.length > 1) scheduleNext();
+  }
+
+  function stopCalm() {
+    clearTimeout(calmTimer);
+    calmTimer = null;
+  }
+
+  // ---------- Start: sitting in his loaf, calm ----------
+  if (available.length) {
+    setPose(layers.loaf ? 'loaf' : available[0], true);
+    startCalm();
+  }
+
+  // ---------- Controls for other parts of the prototype ----------
+  window.Winnie = {
+    setPose: setPose,
+    startCalm: startCalm,
+    stopCalm: stopCalm,
+    get pose() { return current; },
+    poses: available,
+    element: winnie,
+  };
+})();

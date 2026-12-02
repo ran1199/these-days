@@ -1,0 +1,121 @@
+/* ==========================================================
+   These Days — Winnie
+   winnie.css: how Winnie sits, breathes, sways and changes pose.
+
+   Structure (built by js/winnie.js):
+     #winnie                 ← whole cat; data-pose says which pose is showing
+       .winnie-shadow        ← soft contact shadow on the "floor"
+       .winnie-sway          ← very slow, tiny side-to-side sway
+         #winnie-poses
+           .pose (one per pose, stacked; only .is-active is visible)
+             .pose-breathe   ← breathing (each pose breathes at its own pace)
+               img / video / placeholder drawing
+   ========================================================== */
+
+#winnie {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Contact shadow: keeps him grounded ---------- */
+.winnie-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 72%;
+  height: 18px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(45, 30, 60, .34), rgba(45, 30, 60, 0));
+  transition: width 1.6s var(--ease);
+  animation: shadow-breathe 4.2s ease-in-out infinite alternate;
+}
+/* The shadow matches the shape of each pose */
+#winnie[data-pose="groom"] .winnie-shadow { width: 58%; }
+#winnie[data-pose="sleep"] .winnie-shadow { width: 86%; }
+
+/* ---------- Sway + breathing layers ---------- */
+.winnie-sway,
+#winnie-poses,
+.pose,
+.pose-breathe {
+  position: absolute;
+  inset: 0;
+}
+
+.winnie-sway {
+  transform-origin: 50% 100%;            /* pivot at his feet */
+  animation: sway 9s ease-in-out infinite alternate;
+}
+
+.pose-breathe {
+  transform-origin: 50% 100%;            /* breathe "up" from the floor */
+  animation: breathe 4.2s ease-in-out infinite alternate;
+}
+/* Asleep: slower, slightly deeper breaths */
+.pose[data-pose="sleep"] .pose-breathe {
+  animation-name: breathe-deep;
+  animation-duration: 5.8s;
+}
+
+/* ---------- Pose crossfade ---------- */
+.pose {
+  opacity: 0;
+  filter: blur(2px);
+  transition: opacity 1.6s var(--ease), filter 1.6s var(--ease);
+}
+.pose.is-active {
+  opacity: 1;
+  filter: none;
+}
+/* Used for the very first pose so he doesn't fade in on page load */
+#winnie.no-fade .pose { transition: none; }
+
+/* ---------- The picture itself ----------
+   Sits on the floor, centered. max-width/max-height shrink big
+   cutouts to fit, but a small image is never stretched up. */
+.pose img,
+.pose video {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  -webkit-user-drag: none;
+}
+.pose svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- The motions (kept tiny on purpose) ---------- */
+@keyframes breathe {
+  from { transform: scale(1, 1); }
+  to   { transform: scale(1.006, 1.018); }
+}
+@keyframes breathe-deep {
+  from { transform: scale(1, 1); }
+  to   { transform: scale(1.01, 1.028); }
+}
+@keyframes sway {
+  from { transform: rotate(-.35deg); }
+  to   { transform: rotate(.35deg); }
+}
+@keyframes shadow-breathe {
+  from { opacity: .9; }
+  to   { opacity: 1; }
+}
+
+/* ---------- Reduce motion: no breathing or sway, plain fades ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .winnie-sway,
+  .pose-breathe,
+  .winnie-shadow { animation: none; }
+  .pose { filter: none; }
+}
