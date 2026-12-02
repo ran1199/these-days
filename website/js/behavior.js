@@ -29,9 +29,11 @@
   const W = window.Winnie;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Without a walking picture (or with Reduce motion on), he moves by
-  // softly fading out and back in at the new spot instead of walking.
-  const canWalk = W.hasPose('walk') && !reduceMotion;
+  // Without a walking picture for his current look (or with Reduce motion on),
+  // he moves by softly fading out and back in at the new spot instead of walking.
+  function canWalk() {
+    return W.hasPose('walk') && !reduceMotion;
+  }
 
   function wait(ms) {
     return new Promise(function (resolve) { setTimeout(resolve, ms); });
@@ -64,6 +66,7 @@
     const hidden = isHidden();
     if (hidden !== home.classList.contains('is-hidden')) {
       home.classList.toggle('is-hidden', hidden);   // fades (see winnie.css)
+      document.body.classList.toggle('winnie-hidden', hidden);   // his toy hides too
       if (hidden) {
         window.Polaroid.close();
         W.blockCalm('hidden');         // no work while nobody can see him
@@ -108,7 +111,7 @@
     const distance = Math.hypot(dx, dy);
     if (distance < 4) return true;
 
-    if (!canWalk || useFade) return fadeTo(target, id);
+    if (!canWalk() || useFade) return fadeTo(target, id);
 
     // Face the way he's going, and switch to the walking picture
     winnie.style.setProperty('--face', dx < 0 ? -1 : 1);
@@ -266,6 +269,22 @@
     await walkTo({ x: 0, y: 0 }, HOME_SPEED, overWindow || farAway);
   }
 
+  // Be at home right now, no walking (used when jumping between scenes)
+  function goHomeNow() {
+    walkId++;
+    stopMoving();
+    clearTimeout(roamTimer);
+    clearTimeout(roamDelayTimer);
+    if (roaming) {
+      roaming = false;
+      W.unblockCalm('roam');
+    }
+    winnie.classList.remove('is-walking');
+    pos = { x: 0, y: 0 };
+    applyPos();
+    updateMenu();
+  }
+
   // React to the window: minimized/closed → roam soon; back → go home
   document.addEventListener('desktop:window', function (event) {
     const state = event.detail.state;
@@ -345,6 +364,7 @@
   window.Behavior = {
     startRoam: startRoam,
     stopRoam: stopRoam,
+    goHomeNow: goHomeNow,
     hide: hide,
     show: show,
     startSharing: startSharing,

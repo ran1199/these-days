@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="css/desktop.css">
   <link rel="stylesheet" href="css/winnie.css">
   <link rel="stylesheet" href="css/polaroid.css">
+  <link rel="stylesheet" href="css/scenes.css">
 </head>
 <body>
 
@@ -71,8 +72,10 @@
     <button class="dropdown-item" data-menu="hide">Hide Winnie <span class="shortcut">⌥⌘W</span></button>
     <button class="dropdown-item" data-menu="roam">Let Winnie roam</button>
     <div class="dropdown-sep"></div>
-    <button class="dropdown-item" data-menu="reveal">Simulate weekly reveal</button>
+    <button class="dropdown-item" data-menu="outfit">Simulate new outfit</button>
+    <button class="dropdown-item" data-menu="toy">Simulate new toy</button>
     <button class="dropdown-item" data-menu="arrival">Replay arrival</button>
+    <button class="dropdown-item" data-menu="setup">Choose Winnie's album…</button>
     <div class="dropdown-sep"></div>
     <button class="dropdown-item" data-menu="help">Presenter shortcuts <span class="shortcut">H</span></button>
   </div>
@@ -231,11 +234,75 @@
     </div>
   </div>
 
+  <!-- Winnie's toy (scene 9), just in front of him -->
+  <div id="toy" class="toy" aria-hidden="true">
+    <div class="toy-shadow"></div>
+    <div class="toy-art"></div>
+  </div>
+
+  <!-- Warm light for the "Monday morning" cue (scene 8) -->
+  <div id="morning-light" class="morning-light"></div>
+
+  <!-- Small warm caption above Winnie ("There he is.", reveals) -->
+  <div id="winnie-caption" class="winnie-caption" aria-live="polite"></div>
+
   <!-- Polaroid that floats up when you click Winnie (js/polaroid.js) -->
   <figure id="polaroid" class="polaroid" aria-hidden="true">
     <div class="polaroid-photo"><img alt="An older photo of Winnie"></div>
     <figcaption class="polaroid-caption"></figcaption>
   </figure>
+
+  <!-- Scene 1: welcome / setup window (js/scenes.js) -->
+  <section id="setup-window" class="setup" aria-label="Welcome to These Days" aria-hidden="true">
+    <div class="setup-titlebar">
+      <div class="traffic">
+        <button id="setup-close" class="light close" aria-label="Close">
+          <svg viewBox="0 0 12 12"><path d="M3.6 3.6l4.8 4.8M8.4 3.6L3.6 8.4"/></svg>
+        </button>
+        <span class="light is-off"></span>
+        <span class="light is-off"></span>
+      </div>
+    </div>
+
+    <!-- Page 1: welcome -->
+    <div class="setup-page" data-page="welcome">
+      <div class="app-icon"><svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="5.6" cy="10.4" rx="2.1" ry="2.6" transform="rotate(-20 5.6 10.4)"/><ellipse cx="9.6" cy="6.4" rx="2.2" ry="2.8" transform="rotate(-6 9.6 6.4)"/><ellipse cx="14.4" cy="6.4" rx="2.2" ry="2.8" transform="rotate(6 14.4 6.4)"/><ellipse cx="18.4" cy="10.4" rx="2.1" ry="2.6" transform="rotate(20 18.4 10.4)"/><path d="M12 11.4c-2.9 0-6 3.6-6 6.2 0 1.7 1.3 2.6 2.9 2.6 1.3 0 2-.6 3.1-.6s1.8.6 3.1.6c1.6 0 2.9-.9 2.9-2.6 0-2.6-3.1-6.2-6-6.2z"/></svg></div>
+      <h1>These Days</h1>
+      <p class="setup-privacy"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg><span>We'll look for Winnie on this Mac. Photos without him stay right here.</span></p>
+      <button id="setup-choose" class="setup-button">Choose Winnie's album</button>
+    </div>
+
+    <!-- Page 2: pick the album (a pretend Photos album) -->
+    <div class="setup-page" data-page="album">
+      <div class="album-picker">
+        <aside class="album-list">
+          <div class="album-heading">Albums</div>
+          <div class="album">Recents <span>1,204</span></div>
+          <div class="album">Favorites <span>86</span></div>
+          <div class="album is-selected">Winnie <span id="album-count"></span></div>
+          <div class="album">Trips <span>312</span></div>
+          <div class="album">Screenshots <span>58</span></div>
+        </aside>
+        <div class="album-main">
+          <div class="album-title">Winnie</div>
+          <div id="album-grid" class="album-grid"></div>
+        </div>
+      </div>
+      <div class="setup-footer">
+        <span class="setup-note"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>Read on this Mac only</span>
+        <button id="setup-continue" class="setup-button">Continue</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scene 10: closing card -->
+  <div id="closing-card" class="closing-card" aria-hidden="true">
+    <div class="closing-inner">
+      <div class="app-icon"><svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="5.6" cy="10.4" rx="2.1" ry="2.6" transform="rotate(-20 5.6 10.4)"/><ellipse cx="9.6" cy="6.4" rx="2.2" ry="2.8" transform="rotate(-6 9.6 6.4)"/><ellipse cx="14.4" cy="6.4" rx="2.2" ry="2.8" transform="rotate(6 14.4 6.4)"/><ellipse cx="18.4" cy="10.4" rx="2.1" ry="2.6" transform="rotate(20 18.4 10.4)"/><path d="M12 11.4c-2.9 0-6 3.6-6 6.2 0 1.7 1.3 2.6 2.9 2.6 1.3 0 2-.6 3.1-.6s1.8.6 3.1.6c1.6 0 2.9-.9 2.9-2.6 0-2.6-3.1-6.2-6-6.2z"/></svg></div>
+      <h1 class="closing-title">These Days</h1>
+      <p class="closing-tagline">The desktop pet that keeps up with your real pet.</p>
+    </div>
+  </div>
 
   <!-- 5. The Dock with generic app icons (no real brand logos) -->
   <nav id="dock">
@@ -312,5 +379,6 @@
 <script src="js/winnie.js"></script>
 <script src="js/polaroid.js"></script>
 <script src="js/behavior.js"></script>
+<script src="js/scenes.js"></script>
 </body>
 </html>

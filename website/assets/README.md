@@ -15,8 +15,12 @@ assets/
                            Without it, he moves by softly fading instead.
               blink.png    (optional) loaf pose with his eyes closed, used
                            for the slow blink when you click him
-              sweater.png  Winnie in his costume (weekly reveal)
+              sweater.png  Winnie in his costume, sitting (weekly reveal)
+              sweater-sleep.png, sweater-groom.png, sweater-walk.png,
+              sweater-blink.png  (optional) other poses in costume.
+                           In costume he only uses the poses you provide.
   toys/     transparent cutout of a toy (PNG), e.g. toy.png
+            (a file with "toy" in its name is used first)
   clips/    OPTIONAL short transparent videos (WebM), named like the PNGs,
             e.g. loaf.webm. If a clip exists it's used instead of the PNG.
 ```

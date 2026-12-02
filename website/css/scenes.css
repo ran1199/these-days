@@ -1,0 +1,357 @@
+/* ==========================================================
+   These Days — story moments
+   setup window, arrival/reveal focus effects, captions,
+   morning light, toy, closing card
+   ========================================================== */
+
+/* ---------- "Focus" stages on Winnie (arrival and reveals) ---------- */
+#winnie {
+  transition: opacity 1.4s var(--ease), filter 1.4s var(--ease);
+}
+#winnie.no-focus-fade { transition: none; }
+
+#winnie.focus-hidden     { opacity: 0;   filter: blur(30px) saturate(.6); }
+#winnie.focus-silhouette { opacity: .9;  filter: blur(22px) brightness(.88) saturate(.75); }  /* soft blur in his colors */
+#winnie.focus-colors     { opacity: 1;   filter: blur(7px); }                               /* his shape and colors */
+#winnie.focus-soft       { opacity: .25; filter: blur(14px); }                              /* old look softening away */
+
+/* A tiny stretch and settle after he arrives */
+#winnie.is-stretching #winnie-poses { animation: arrive-stretch 1.4s ease-in-out; }
+@keyframes arrive-stretch {
+  0%   { transform: none; }
+  30%  { transform: scale(.97, 1.05); }
+  60%  { transform: scale(1.02, .98); }
+  100% { transform: none; }
+}
+
+/* Leaning toward his toy and batting it */
+#winnie.is-batting #winnie-poses { animation: lean-bat 1.2s ease-in-out; }
+@keyframes lean-bat {
+  0%   { transform: none; }
+  35%  { transform: translateX(-8px) rotate(-3deg); }
+  55%  { transform: translateX(-10px) rotate(-4deg); }
+  100% { transform: none; }
+}
+
+/* ---------- Warm caption above Winnie ---------- */
+.winnie-caption {
+  position: absolute;
+  z-index: 46;
+  padding: 8px 15px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .84);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .08), 0 8px 24px rgba(40, 30, 60, .16);
+  color: #3b3242;
+  font-size: 14.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity .6s var(--ease), transform .6s var(--ease);
+}
+.winnie-caption.is-visible { opacity: 1; transform: none; }
+
+/* The smaller "Monday morning" cue */
+.winnie-caption.is-cue {
+  padding: 6px 12px;
+  font-size: 12.5px;
+  letter-spacing: .02em;
+  color: #8a6a3e;
+  background: rgba(255, 248, 235, .82);
+}
+
+/* ---------- Morning light (the weekly-reveal cue) ---------- */
+.morning-light {
+  position: absolute;
+  inset: 0;
+  z-index: 35;
+  pointer-events: none;
+  background:
+    radial-gradient(1100px 700px at 88% -5%, rgba(255, 210, 145, .7), transparent 70%),
+    linear-gradient(180deg, rgba(255, 236, 205, .35), transparent 65%);
+  opacity: 0;
+  transition: opacity 1.6s var(--ease);
+}
+.morning-light.is-on { opacity: 1; }
+
+/* ---------- Winnie's toy ---------- */
+.toy {
+  position: absolute;
+  /* just in front of him, to his left */
+  right: calc(var(--winnie-right) + var(--winnie-width) - 24px);
+  bottom: var(--winnie-bottom);
+  width: 76px;
+  height: 76px;
+  z-index: 39;
+  pointer-events: none;
+  opacity: 0;
+  filter: blur(16px);
+  transition: opacity 2s var(--ease), filter 2.2s var(--ease);
+}
+.toy.is-visible { opacity: 1; filter: none; }
+.toy.no-toy-fade { transition: none; }
+body.winnie-hidden .toy.is-visible { opacity: 0; transition-duration: .8s; }
+
+.toy-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 70%;
+  height: 10px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(45, 30, 60, .3), rgba(45, 30, 60, 0));
+}
+.toy-art {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 90%;
+}
+.toy-art img,
+.toy-art svg {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  max-width: 100%;
+  max-height: 100%;
+}
+.toy-art svg { width: 100%; height: 100%; }
+
+/* After he bats it, it rolls a little and settles */
+.toy.is-batted .toy-art { animation: toy-roll 1s ease-in-out .3s; }
+@keyframes toy-roll {
+  0%   { transform: none; }
+  35%  { transform: translateX(-7px) rotate(-16deg); }
+  65%  { transform: translateX(2px) rotate(6deg); }
+  100% { transform: none; }
+}
+
+/* ---------- Scene 1: the setup (welcome) window ---------- */
+.setup {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 600px;
+  height: 440px;
+  margin: -240px 0 0 -300px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fbfbfc;
+  box-shadow:
+    0 0 0 .5px rgba(0, 0, 0, .22),
+    0 30px 80px rgba(30, 20, 60, .32),
+    0 10px 24px rgba(30, 20, 60, .12);
+  z-index: 48;
+  visibility: hidden;
+  opacity: 0;
+  transform: scale(.96);
+  transition: opacity .4s var(--ease), transform .4s var(--ease), visibility 0s .4s;
+}
+.setup.is-open {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition: opacity .45s var(--ease), transform .45s var(--ease);
+}
+
+.setup-titlebar {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+}
+.light.is-off { background: #dcdce1; }
+
+.setup-page {
+  position: absolute;
+  top: 40px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  transform: translateX(16px);
+  pointer-events: none;
+  transition: opacity .45s var(--ease), transform .45s var(--ease);
+}
+.setup-page.is-current { opacity: 1; transform: none; pointer-events: auto; }
+
+/* Welcome page */
+.setup-page[data-page="welcome"] {
+  align-items: center;
+  justify-content: center;
+  padding: 0 60px 40px;
+  text-align: center;
+}
+.app-icon {
+  width: 84px;
+  height: 84px;
+  display: grid;
+  place-items: center;
+  border-radius: 22%;
+  background: linear-gradient(145deg, #ffc49a, #f0767a 60%, #b973d9);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .12), 0 10px 24px rgba(240, 118, 122, .32), inset 0 1px 0 rgba(255, 255, 255, .35);
+  color: #fff;
+}
+.app-icon svg { width: 48%; height: 48%; }
+.setup h1 {
+  margin: 20px 0 10px;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+.setup-privacy {
+  max-width: 360px;
+  margin: 0 0 28px;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: #5d5763;
+}
+.setup-privacy svg {
+  display: inline-block;
+  vertical-align: -3px;
+  margin-right: 4px;
+}
+.setup-privacy svg,
+.setup-note svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.setup-button {
+  padding: 8px 20px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .15);
+}
+.setup-button:hover { background: #1f6be6; }
+
+/* Album page */
+.album-picker {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  border-top: 1px solid #ececf0;
+}
+.album-list {
+  width: 170px;
+  flex: none;
+  padding: 12px 10px;
+  background: #f5f5f7;
+  border-right: 1px solid #ececf0;
+  font-size: 13px;
+}
+.album-heading {
+  padding: 2px 8px 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #8a8a92;
+}
+.album {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 8px;
+  border-radius: 6px;
+  color: #3a3a40;
+}
+.album span { color: #9a9aa2; font-variant-numeric: tabular-nums; }
+.album.is-selected { background: var(--accent); color: #fff; }
+.album.is-selected span { color: rgba(255, 255, 255, .8); }
+
+.album-main { flex: 1; padding: 14px 18px; overflow: hidden; }
+.album-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+.album-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.album-grid img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 5px;
+  background: #e8e8ec;
+}
+
+.setup-footer {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  border-top: 1px solid #ececf0;
+}
+.setup-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: #77727c;
+}
+.setup-note svg { margin-top: 0; }
+
+/* ---------- Scene 10: closing card ---------- */
+.closing-card {
+  position: absolute;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  background: rgba(30, 22, 44, .45);
+  -webkit-backdrop-filter: blur(14px) saturate(.9);
+  backdrop-filter: blur(14px) saturate(.9);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 1.4s var(--ease), visibility 0s 1.4s;
+}
+.closing-card.is-visible {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 1.4s var(--ease);
+}
+.closing-inner {
+  text-align: center;
+  color: #fff;
+  transform: translateY(12px);
+  transition: transform 1.8s var(--ease);
+}
+.closing-card.is-visible .closing-inner { transform: none; }
+.closing-inner .app-icon { margin: 0 auto 26px; width: 88px; height: 88px; }
+.closing-title {
+  margin: 0;
+  font-size: 72px;
+  font-weight: 700;
+  letter-spacing: -.025em;
+  line-height: 1;
+}
+.closing-tagline {
+  margin: 18px 0 0;
+  font-size: 26px;
+  font-weight: 400;
+  opacity: .9;
+}
+
+/* ---------- Reduce motion: fades instead of blur and movement ---------- */
+@media (prefers-reduced-motion: reduce) {
+  #winnie.focus-hidden,
+  #winnie.focus-silhouette,
+  #winnie.focus-colors,
+  #winnie.focus-soft { filter: none; }
+  #winnie.is-stretching #winnie-poses,
+  #winnie.is-batting #winnie-poses,
+  .toy.is-batted .toy-art { animation: none; }
+  .toy { filter: none; }
+}

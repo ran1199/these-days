@@ -35,12 +35,32 @@
   const FUR = '<defs><linearGradient id="fur-PID" x1="0" y1="0" x2="0" y2="1">' +
     '<stop offset="0" stop-color="#c8b4a2"/><stop offset="1" stop-color="#8e7867"/></linearGradient></defs>';
 
-  const PLACEHOLDERS = {
-    // Sitting loaf, facing us, eyes softly closed
-    loaf:
-      '<svg viewBox="0 0 220 180" preserveAspectRatio="xMidYMax meet">' + FUR.replace('PID', 'loaf') +
+  // A cosy knitted sweater (for the costume look): red knit with cream
+  // zig-zag stripes, cut to the shape of his body.
+  function sweater(id, bodyShape, stripeYs) {
+    let stripes = '';
+    stripeYs.forEach(function (y) {
+      let zig = 'M20 ' + (y + 6);
+      for (let x = 20; x < 200; x += 10) zig += ' l5 -5 l5 5';
+      stripes += '<rect x="20" y="' + y + '" width="180" height="3" fill="#f3e6d3"/>' +
+        '<path d="' + zig + '" fill="none" stroke="#f3e6d3" stroke-width="2.2" stroke-linejoin="round"/>' +
+        '<rect x="20" y="' + (y + 10) + '" width="180" height="3" fill="#f3e6d3"/>';
+    });
+    return '<clipPath id="knit-' + id + '">' + bodyShape + '</clipPath>' +
+      '<g clip-path="url(#knit-' + id + ')"><rect x="0" y="0" width="220" height="180" fill="#c4473f"/>' + stripes + '</g>';
+  }
+
+  const LOAF_BODY = '<path d="M46 178c-6-44 22-74 64-74s70 30 64 74z"/>';
+  const SLEEP_BODY = '<ellipse cx="118" cy="150" rx="70" ry="29"/>';
+
+  // Sitting loaf, facing us (withSweater: the costume version)
+  function loafArt(id, withSweater) {
+    return '<svg viewBox="0 0 220 180" preserveAspectRatio="xMidYMax meet">' + FUR.replace('PID', id) +
       '<path d="M160 172c22 0 26-20 12-26" fill="none" stroke="#9a8472" stroke-width="12" stroke-linecap="round"/>' +
-      '<path d="M46 178c-6-44 22-74 64-74s70 30 64 74z" fill="url(#fur-loaf)"/>' +
+      LOAF_BODY.replace('/>', ' fill="url(#fur-' + id + ')"/>') +
+      (withSweater
+        ? sweater(id, LOAF_BODY, [146, 164]) + '<ellipse cx="110" cy="141" rx="32" ry="8" fill="#efe2cf"/>'
+        : '') +
       '<path d="M74 98l6-36 22 20z M146 98l-6-36-22 20z" fill="#b7a291"/>' +
       '<ellipse cx="110" cy="108" rx="40" ry="33" fill="#c3af9d"/>' +
       // open amber eyes (hidden during a slow blink)…
@@ -50,7 +70,28 @@
       '<circle cx="100.8" cy="106.4" r="1.1" fill="#fff" opacity=".85"/><circle cx="122.8" cy="106.4" r="1.1" fill="#fff" opacity=".85"/></g>' +
       // …and closed eyes (shown during a slow blink)
       '<path class="eyes-closed" opacity="0" d="M93 109q6 5 12 0M115 109q6 5 12 0" fill="none" stroke="#4a3d35" stroke-width="2.4" stroke-linecap="round"/>' +
-      '<path d="M107 120h6l-3 3z" fill="#8a6a60"/></svg>',
+      '<path d="M107 120h6l-3 3z" fill="#8a6a60"/></svg>';
+  }
+
+  // Curled up asleep, head tucked, tail wrapped around
+  function sleepArt(id, withSweater) {
+    return '<svg viewBox="0 0 220 180" preserveAspectRatio="xMidYMax meet">' + FUR.replace('PID', id) +
+      SLEEP_BODY.replace('/>', ' fill="url(#fur-' + id + ')"/>') +
+      (withSweater ? sweater(id, SLEEP_BODY, [138, 156]) : '') +
+      '<path d="M52 140l-6-22 18 12z M68 132l2-22 14 18z" fill="#b7a291"/>' +
+      '<circle cx="66" cy="152" r="25" fill="#c3af9d"/>' +
+      (withSweater ? '<path d="M86 136c6 8 6 24 0 32" fill="none" stroke="#efe2cf" stroke-width="7" stroke-linecap="round"/>' : '') +
+      '<path d="M54 154q7 5 14 0" fill="none" stroke="#4a3d35" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<path d="M182 160c-8 18-80 22-104 10" fill="none" stroke="#9a8472" stroke-width="12" stroke-linecap="round"/>' +
+      '</svg>';
+  }
+
+  const PLACEHOLDERS = {
+    loaf: loafArt('loaf', false),
+    sleep: sleepArt('sleep', false),
+    // The costume look (weekly reveal): same poses, wearing a sweater
+    'sweater': loafArt('sweater', true),
+    'sweater-sleep': sleepArt('sweater-sleep', true),
 
     // Sitting up, head tipped down toward a raised paw (grooming)
     groom:
@@ -61,16 +102,6 @@
       '<ellipse cx="104" cy="74" rx="31" ry="26" transform="rotate(-14 104 74)" fill="#c3af9d"/>' +
       '<path d="M90 74q6 5 12 0M108 70q6 5 12 0" fill="none" stroke="#4a3d35" stroke-width="2.4" stroke-linecap="round"/>' +
       '<path d="M118 126c8-16 4-30-8-36" fill="none" stroke="#bfa996" stroke-width="14" stroke-linecap="round"/>' +
-      '</svg>',
-
-    // Curled up asleep, head tucked, tail wrapped around
-    sleep:
-      '<svg viewBox="0 0 220 180" preserveAspectRatio="xMidYMax meet">' + FUR.replace('PID', 'sleep') +
-      '<ellipse cx="118" cy="150" rx="70" ry="29" fill="url(#fur-sleep)"/>' +
-      '<path d="M52 140l-6-22 18 12z M68 132l2-22 14 18z" fill="#b7a291"/>' +
-      '<circle cx="66" cy="152" r="25" fill="#c3af9d"/>' +
-      '<path d="M54 154q7 5 14 0" fill="none" stroke="#4a3d35" stroke-width="2.4" stroke-linecap="round"/>' +
-      '<path d="M182 160c-8 18-80 22-104 10" fill="none" stroke="#9a8472" stroke-width="12" stroke-linecap="round"/>' +
       '</svg>',
 
     // Side view, walking to the RIGHT (flipped by the page to walk left).
@@ -118,35 +149,58 @@
     return null;                   // this pose isn't available
   }
 
-  function addPose(pose) {
-    const media = makeMedia(pose);
+  // name: the picture's name ("sleep", "sweater-sleep"…); pose: what he's doing ("sleep")
+  function addPose(name, pose) {
+    const media = makeMedia(name);
     if (!media) return;
     const layer = document.createElement('div');
     layer.className = 'pose';
-    layer.dataset.pose = pose;
+    layer.dataset.pose = pose || name;
     const breathe = document.createElement('div');
     breathe.className = 'pose-breathe';
     breathe.appendChild(media);
     layer.appendChild(breathe);
     stage.appendChild(layer);
-    layers[pose] = layer;
+    layers[name] = layer;
   }
 
-  CALM_POSES.forEach(addPose);
+  // Everyday look
+  CALM_POSES.forEach(function (p) { addPose(p); });
   addPose('blink');   // optional: assets/winnie/blink.png (Winnie with his eyes closed)
   addPose('walk');    // optional: assets/winnie/walk.png (side view, facing right)
-  const available = CALM_POSES.filter(function (p) { return layers[p]; });   // poses we can show
+
+  // Costume look (weekly reveal): sweater.png is the loaf pose in costume;
+  // sweater-sleep.png, sweater-groom.png, sweater-walk.png, sweater-blink.png are optional.
+  const COSTUME = 'sweater';
+  addPose(COSTUME, 'loaf');
+  ['groom', 'sleep', 'blink', 'walk'].forEach(function (p) { addPose(COSTUME + '-' + p, p); });
+
+  // ---------- Looks: everyday, or wearing this week's costume ----------
+  let look = 'everyday';
+
+  // Which picture shows a pose in the current look (null = not available)
+  function layerName(pose) {
+    const name = look === 'costume' ? (pose === 'loaf' ? COSTUME : COSTUME + '-' + pose) : pose;
+    return layers[name] ? name : null;
+  }
+
+  // The calm poses he can use in the current look
+  function availablePoses() {
+    return CALM_POSES.filter(function (p) { return layerName(p); });
+  }
 
   // ---------- Switching pose (a soft crossfade) ----------
-  let current = null;
+  let current = null;       // the pose he's in ("loaf", "sleep"…)
+  let activeName = null;    // the picture that's showing
 
   // instant: no fade at all · fast: a quicker fade (used when he starts/stops walking)
   let fastTimer = null;
 
   function setPose(pose, instant, fast) {
-    const next = layers[pose];
-    if (!next || pose === current) return;
-    const previous = current && layers[current];
+    const name = layerName(pose);
+    if (!name || name === activeName) return;
+    const next = layers[name];
+    const previous = activeName && layers[activeName];
 
     if (instant) winnie.classList.add('no-fade');
     if (fast) {
@@ -154,24 +208,38 @@
       clearTimeout(fastTimer);
       fastTimer = setTimeout(function () { winnie.classList.remove('fast-fade'); }, 600);
     }
-    Object.keys(layers).forEach(function (name) {
-      layers[name].classList.toggle('is-active', name === pose);
+    Object.keys(layers).forEach(function (n) {
+      layers[n].classList.toggle('is-active', n === name);
     });
     winnie.dataset.pose = pose;
     current = pose;
+    activeName = name;
 
     // Only the visible clip plays (saves battery); the old one stops after the fade
     const nextVideo = next.querySelector('video');
     if (nextVideo) nextVideo.play().catch(function () {});
     if (previous) {
       const oldVideo = previous.querySelector('video');
-      if (oldVideo) setTimeout(function () { if (current !== oldVideo.closest('.pose').dataset.pose) oldVideo.pause(); }, FADE_MS);
+      if (oldVideo) setTimeout(function () { if (previous !== layers[activeName]) oldVideo.pause(); }, FADE_MS);
     }
 
     if (instant) {
       winnie.offsetWidth;                   // apply the change right now…
       winnie.classList.remove('no-fade');   // …then turn fades back on
     }
+  }
+
+  // Switch look straight away (the reveal hides the switch behind a blur).
+  // If his pose doesn't exist in the new look, he sits in the loaf.
+  function setLook(newLook) {
+    look = newLook;
+    const pose = layerName(current) ? current : 'loaf';
+    activeName = null;                 // force the switch
+    setPose(pose, true);
+  }
+
+  function hasCostume() {
+    return !!layers[COSTUME];
   }
 
   // ---------- Slow blink (a cat's "I love you") ----------
@@ -183,7 +251,8 @@
 
   function slowBlink() {
     return new Promise(function (resolve) {
-      const blink = layers.blink;
+      const name = layerName('blink');          // blink picture for this look, if any
+      const blink = name && layers[name];
       winnie.classList.add('is-blinking');
       if (blink) blink.classList.add('is-active');
       setTimeout(function () {
@@ -203,15 +272,16 @@
 
   // From the loaf he drifts into grooming or sleep; from those, back to the loaf.
   function pickNextPose() {
-    const others = available.filter(function (p) { return p !== current; });
-    if (current !== 'loaf' && layers.loaf) return 'loaf';
+    const others = availablePoses().filter(function (p) { return p !== current; });
+    if (current !== 'loaf' && layerName('loaf')) return 'loaf';
     return others[Math.floor(Math.random() * others.length)];
   }
 
   function scheduleNext() {
     clearTimeout(calmTimer);
     calmTimer = setTimeout(function () {
-      setPose(pickNextPose());
+      const next = pickNextPose();
+      if (next) setPose(next);
       scheduleNext();
     }, randomBetween(CALM_MIN_MS, CALM_MAX_MS));
   }
@@ -222,7 +292,7 @@
   const calmBlockers = new Set();
 
   function startCalm() {
-    if (calmBlockers.size || available.length < 2) return;
+    if (calmBlockers.size || availablePoses().length < 2) return;
     scheduleNext();
   }
 
@@ -242,8 +312,8 @@
   }
 
   // ---------- Start: sitting in his loaf, calm ----------
-  if (available.length) {
-    setPose(layers.loaf ? 'loaf' : available[0], true);
+  if (availablePoses().length) {
+    setPose(layerName('loaf') ? 'loaf' : availablePoses()[0], true);
     startCalm();
   }
 
@@ -255,9 +325,12 @@
     stopCalm: stopCalm,
     blockCalm: blockCalm,
     unblockCalm: unblockCalm,
-    hasPose: function (pose) { return !!layers[pose]; },
+    setLook: setLook,
+    hasCostume: hasCostume,
+    hasPose: function (pose) { return !!layerName(pose); },   // in the current look
     get pose() { return current; },
-    poses: available,
+    get look() { return look; },
+    get poses() { return availablePoses(); },
     element: winnie,
     usingPlaceholders: !hasRealAssets,
     // The drawn placeholder of a pose, as SVG text (used for placeholder photos)

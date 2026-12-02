@@ -293,6 +293,7 @@
     close: close,
     get isOpen() { return isOpen; },
     get isBusy() { return busy; },
+    photos: pool,                 // the photos in use (for the setup album)
     captionFor: captionFor,
   };
 })();
