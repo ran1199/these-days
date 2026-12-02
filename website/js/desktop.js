@@ -138,6 +138,7 @@
     { name: 'fullscreen',     on: ['app'],          action: function () { enterFullscreen(); } },
     { name: 'exitFullscreen', on: ['fullscreen'],   action: function () { exitFullscreen(); } },
     { name: 'appInDock',      on: ['empty'],        action: function () { restore(); } },
+    { name: 'minimizedInDock', on: ['empty'],       action: function () { restore(); } },
     { name: 'share',          on: ['app', 'empty'], action: function () {
         document.dispatchEvent(new CustomEvent('desktop:share'));
       } },

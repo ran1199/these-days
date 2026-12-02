@@ -21,26 +21,26 @@ window.SCREEN_SETTINGS = {
   // anchorY decides where: 0 = keep the top (menu bar), 0.5 = cut evenly, 1 = keep the bottom (Dock).
   anchorY: 0.5,
 
-  // ---------- Your screenshots (measure these with D after adding them) ----------
+  // ---------- Your screenshots (3024 × 1890, measured with D) ----------
+  // Made from your MacBook screen: Keynote ("Spring Campaign") on your sunset wallpaper.
+  // Your desktop files were left out; the strip of sky under the menu bar was trimmed
+  // so the shape matches Chrome in full screen on your Mac.
   mine: {
-    menuBarHeight: 28,             // height of the menu bar
+    menuBarHeight: 74,
 
-    // The These Days paw icon in the menu bar: its center, and size
-    paw: { x: 1641, y: 14, size: 17, color: 'dark' },   // color: 'dark' or 'light' (match the other icons)
+    // The paw sits in the gap between the battery and Wi-Fi icons; white like them
+    paw: { x: 2398, y: 37, size: 42, color: 'light' },
 
-    // Invisible click areas  [left, top, width, height]
-    close:          [110, 74, 20, 20],     // red window button       (on desktop-app.png)
-    minimize:       [130, 74, 20, 20],     // yellow window button    (on desktop-app.png)
-    fullscreen:     [150, 74, 20, 20],     // green window button     (on desktop-app.png)
-    exitFullscreen: [54, 15, 20, 20],      // green button at the top (on desktop-fullscreen.png)
-    appInDock:      [1084, 1005, 58, 58],  // the app's Dock icon: brings the window back
-    share:          [956, 1005, 58, 58],   // a Dock icon that starts "screen sharing" (scene 7). Use null for none.
+    close:           [79, 100, 28, 28],      // Keynote's red button
+    minimize:        [119, 100, 28, 28],     // yellow button
+    fullscreen:      [159, 100, 28, 28],     // green button
+    exitFullscreen:  [0, 0, 240, 60],        // top-left corner in full screen (Esc works too)
+    appInDock:       [1524, 1778, 80, 80],   // Keynote's Dock icon
+    minimizedInDock: [2497, 1773, 83, 90],   // the minimized window's thumbnail in the Dock
+    share:           null,                   // no "call" app in your Dock: use key 7 for screen sharing
 
-    // The app window's outline on desktop-app.png (Winnie never roams over it)
-    appWindow: [96, 58, 1240, 780],
-
-    // Winnie's home spot: the point on the desktop where his paws touch the ground
-    winnieHome: { x: 1738, y: 976 },
+    appWindow: [66, 86, 1400, 1610],         // the Keynote window
+    winnieHome: { x: 2760, y: 1700 },        // bottom-right, just above the Dock
   },
 
   // ---------- Stand-in screenshots (assets/desktop/stand-in/) ----------
@@ -52,6 +52,7 @@ window.SCREEN_SETTINGS = {
     fullscreen:     [150, 74, 20, 20],
     exitFullscreen: [54, 15, 20, 20],
     appInDock:      [1084, 1005, 58, 58],
+    minimizedInDock: null,
     share:          [956, 1005, 58, 58],
     appWindow: [96, 58, 1240, 780],
     winnieHome: { x: 1738, y: 976 },
