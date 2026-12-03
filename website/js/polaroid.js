@@ -226,6 +226,19 @@
     polaroid.style.bottom = 'auto';
   }
 
+  // Long captions are "written smaller" so they always fit on the print
+  const CAPTION_SIZE = 23;        // px, matches .polaroid-caption in polaroid.css
+  const CAPTION_MIN = 15;
+  function fitCaption() {
+    const room = polaroid.clientWidth - 24;           // the print's width, minus a little margin
+    let size = CAPTION_SIZE;
+    caption.style.fontSize = size + 'px';
+    while (caption.scrollWidth > room && size > CAPTION_MIN) {
+      size -= 0.5;
+      caption.style.fontSize = size + 'px';
+    }
+  }
+
   function open(photo) {
     placeNearWinnie();
     // a different gentle tilt each time, alternating left and right
@@ -233,6 +246,8 @@
     const tilt = tiltSide * (2 + Math.random() * 3);
     polaroid.style.setProperty('--tilt', tilt.toFixed(1) + 'deg');
     caption.textContent = captionFor(photo);
+    fitCaption();
+    document.fonts.ready.then(fitCaption);   // measure again once the handwriting font has loaded
 
     polaroid.classList.remove('is-closing', 'is-developed');
     polaroid.offsetWidth;                 // restart from the hidden position (and undeveloped)

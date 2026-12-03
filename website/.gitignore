@@ -2,3 +2,7 @@
 # (the converted clips in assets/clips/ are saved)
 assets/raw-clips/*
 !assets/raw-clips/.gitkeep
+
+# Full-size originals of your photos (with hidden GPS location): stay on this Mac only.
+# The small private copies in assets/photos/ are what the page uses.
+assets/photos-originals/

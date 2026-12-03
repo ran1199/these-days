@@ -147,6 +147,8 @@
   color: #2c3040;                             /* blue-black pen ink */
   opacity: .88;
   white-space: nowrap;
+  width: max-content;                         /* so js/polaroid.js can measure it and shrink long captions */
+  margin: 0 auto;
   transform: rotate(-1.2deg);                 /* written by hand, not quite level */
 }
 
