@@ -1,0 +1,302 @@
+/* ==========================================================
+   These Days — case-study video stage (1920 × 1080)
+   Calm and editorial: lots of white, one warm accent (Winnie's ginger).
+   ========================================================== */
+
+@font-face {
+  font-family: "Caveat";
+  src: url("../website/assets/fonts/Caveat.ttf") format("truetype");
+  font-weight: 400 700;
+}
+
+:root {
+  --ink: #1d1d1f;
+  --ink-2: #5d5d63;
+  --ink-3: #9a9aa0;
+  --accent: #c2702c;            /* Winnie's ginger */
+  --accent-soft: #f7ece2;
+  --ease: cubic-bezier(.4, 0, .2, 1);
+  --font: -apple-system, "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #fff; overflow: hidden; }
+
+#stage {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  background: #fff;
+  font-family: var(--font);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Running header ---------- */
+#header {
+  position: absolute;
+  left: 96px;
+  top: 52px;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: .01em;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: opacity .8s var(--ease);
+}
+#header .dim { color: var(--ink-3); font-weight: 500; }
+#header .paw {
+  width: 22px; height: 22px;
+  background: var(--accent);
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><ellipse cx='5.6' cy='10.4' rx='2.1' ry='2.6' transform='rotate(-20 5.6 10.4)'/><ellipse cx='9.6' cy='6.4' rx='2.2' ry='2.8' transform='rotate(-6 9.6 6.4)'/><ellipse cx='14.4' cy='6.4' rx='2.2' ry='2.8' transform='rotate(6 14.4 6.4)'/><ellipse cx='18.4' cy='10.4' rx='2.1' ry='2.6' transform='rotate(20 18.4 10.4)'/><path d='M12 11.4c-2.9 0-6 3.6-6 6.2 0 1.7 1.3 2.6 2.9 2.6 1.3 0 2-.6 3.1-.6s1.8.6 3.1.6c1.6 0 2.9-.9 2.9-2.6 0-2.6-3.1-6.2-6-6.2z'/></svg>") center / contain no-repeat;
+}
+body.is-card #header { opacity: 0; }
+
+/* ---------- The prototype, on the right ---------- */
+#proto {
+  position: absolute;
+  left: 432px;
+  top: 40px;
+  width: 1440px;
+  height: 900px;
+  border: 0;
+  background: #fff;
+  z-index: 1;
+}
+
+/* ---------- Chapter text, on the left ---------- */
+#chapter {
+  position: absolute;
+  left: 96px;
+  top: 330px;
+  width: 330px;
+  z-index: 2;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity .6s var(--ease), transform .6s var(--ease);
+}
+#chapter.is-visible { opacity: 1; transform: none; }
+.ch-n {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  color: var(--accent);
+  margin-bottom: 16px;
+}
+.ch-title {
+  margin: 0 0 18px;
+  font-size: 38px;
+  line-height: 1.12;
+  font-weight: 650;
+  letter-spacing: -.015em;
+}
+.ch-body {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.ch-note {
+  margin: 14px 0 0;
+  font-size: 16px;
+  color: var(--ink-3);
+  font-style: italic;
+}
+.ch-note:empty { display: none; }
+.ch-tag {
+  display: inline-block;
+  margin-top: 26px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* ---------- Full-screen slides ---------- */
+#card {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .8s var(--ease);
+}
+body.is-card #card { opacity: 1; }
+.card-inner {
+  position: absolute;
+  inset: 0;
+  transition: opacity .5s var(--ease);
+}
+.card-inner.is-leaving { opacity: 0; }
+
+.eyebrow {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.card-title {
+  margin: 22px 0 0;
+  font-size: 64px;
+  line-height: 1.08;
+  font-weight: 680;
+  letter-spacing: -.025em;
+}
+
+/* Title layout: big name on the left, Winnie on the right */
+.lay-title .text { position: absolute; left: 160px; top: 330px; width: 980px; }
+.lay-title .card-title { font-size: 132px; letter-spacing: -.04em; margin-top: 26px; }
+.lay-title .sub { margin: 26px 0 0; font-size: 38px; line-height: 1.3; color: var(--ink-2); font-weight: 450; }
+.lay-title .meta { margin-top: 44px; font-size: 20px; color: var(--ink-3); }
+.lay-title .cat {
+  position: absolute;
+  right: 190px;
+  bottom: 300px;
+  width: 520px;
+  height: 470px;
+}
+.lay-title .cat video {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  height: 400px;
+  transform: translateX(-50%);
+}
+.lay-title .cat::after {           /* soft contact shadow */
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -10px;
+  width: 300px;
+  height: 26px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(40, 28, 20, .28), rgba(40, 28, 20, 0));
+  z-index: -1;
+}
+
+/* Need layout: headline + points on the left, his photos on the right */
+.lay-need .text { position: absolute; left: 160px; top: 250px; width: 900px; }
+.points { margin: 54px 0 0; padding: 0; list-style: none; }
+.points li {
+  position: relative;
+  padding-left: 40px;
+  margin-bottom: 24px;
+  font-size: 30px;
+  line-height: 1.35;
+  color: var(--ink-2);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity .7s var(--ease), transform .7s var(--ease);
+}
+.points li.is-in { opacity: 1; transform: none; }
+.points li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .55em;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: .8;
+}
+.photos { position: absolute; left: 1150px; top: 200px; width: 640px; height: 640px; }
+.photo {
+  position: absolute;
+  width: 300px;
+  padding: 14px 14px 52px;
+  background: #f6f3ec;
+  box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 14px 34px rgba(30, 20, 10, .16);
+  opacity: 0;
+  transition: opacity .9s var(--ease), transform 1.1s cubic-bezier(.2, .8, .2, 1);
+}
+.photo img { display: block; width: 272px; height: 272px; object-fit: cover; filter: sepia(.12) saturate(.92); }
+.photo.is-in { opacity: 1; }
+
+/* Idea layout: headline, then four principle tiles */
+.lay-idea .text { position: absolute; left: 160px; top: 230px; width: 1400px; }
+.lay-idea .card-title { max-width: 1300px; }
+.principles { position: absolute; left: 160px; top: 620px; display: flex; gap: 28px; }
+.principle {
+  width: 375px;
+  height: 190px;
+  padding: 34px 32px;
+  border-radius: 22px;
+  background: #faf7f3;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .05);
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity .7s var(--ease), transform .7s var(--ease), background .7s var(--ease);
+}
+.principle.is-in { opacity: 1; transform: none; }
+.principle.is-lit { background: var(--accent-soft); }
+.principle .num { font-size: 17px; font-weight: 600; color: var(--accent); letter-spacing: .12em; }
+.principle .p1 { margin-top: 22px; font-size: 32px; font-weight: 650; letter-spacing: -.01em; }
+.principle .p2 { margin-top: 4px; font-size: 32px; font-weight: 450; color: var(--ink-2); }
+
+/* Built layout: headline + points, and a "next" line */
+.lay-built .text { position: absolute; left: 160px; top: 220px; width: 1500px; }
+.next {
+  position: absolute;
+  left: 160px;
+  top: 760px;
+  padding: 26px 34px;
+  border-radius: 20px;
+  background: var(--accent-soft);
+  font-size: 30px;
+  line-height: 1.35;
+  color: #6b3d16;
+  max-width: 1300px;
+  opacity: 0;
+  transition: opacity .8s var(--ease);
+}
+.next.is-in { opacity: 1; }
+
+/* ---------- Mouse pointer ---------- */
+#cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 20;
+  width: 28px;
+  height: 28px;
+  margin: -3px 0 0 -6px;           /* the tip of the arrow is the point */
+  opacity: 0;
+  transition: opacity .4s var(--ease);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .3));
+}
+#cursor.is-visible { opacity: 1; }
+#cursor svg { display: block; transition: transform .12s var(--ease); transform-origin: 6px 3px; }
+#cursor.is-pressed svg { transform: scale(.86); }
+
+/* ---------- Subtitles ---------- */
+#subs {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 36px;
+  z-index: 30;
+  text-align: center;
+  pointer-events: none;
+}
+#subs span {
+  display: inline-block;
+  max-width: 1500px;
+  padding: 10px 22px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .92);
+  font-size: 31px;
+  line-height: 1.32;
+  font-weight: 500;
+  color: var(--ink);
+  opacity: 0;
+  transition: opacity .25s var(--ease);
+}
+#subs span.is-visible { opacity: 1; }

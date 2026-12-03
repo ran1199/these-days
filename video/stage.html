@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>These Days — case study (video stage)</title>
+  <link rel="stylesheet" href="stage.css">
+</head>
+<body>
+<!-- ============================================================
+     The "stage" for the case-study video (1920 × 1080).
+     It shows full-screen slides ("cards") and the live prototype
+     (the website, in a frame on the right) with chapter text on the left.
+     tools/record.js opens this page in Chrome and records it.
+     ============================================================ -->
+<div id="stage">
+
+  <!-- Small running header -->
+  <div id="header"><span class="paw"></span>These Days <span class="dim">· Case study</span></div>
+
+  <!-- The live prototype -->
+  <iframe id="proto" src="../website/index.html" title="These Days prototype"></iframe>
+
+  <!-- Chapter text beside the prototype -->
+  <section id="chapter">
+    <div class="ch-n"></div>
+    <h2 class="ch-title"></h2>
+    <p class="ch-body"></p>
+    <p class="ch-note"></p>
+    <div class="ch-tag"></div>
+  </section>
+
+  <!-- Full-screen slides -->
+  <section id="card"></section>
+
+  <!-- A Mac-style mouse pointer (drawn: the recording has no real one) -->
+  <div id="cursor">
+    <svg viewBox="0 0 28 28" width="28" height="28">
+      <path d="M6 3.5v19.2l4.7-4.4 3 6.9 3.3-1.4-3-6.8h6.6z" fill="#000" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
+    </svg>
+  </div>
+
+  <!-- Subtitles -->
+  <div id="subs"><span></span></div>
+</div>
+
+<script src="script.js"></script>
+<script src="build/voice.js"></script>
+<script src="stage.js"></script>
+</body>
+</html>
