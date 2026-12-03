@@ -5,6 +5,7 @@
    loaf, slow-blinks, then a polaroid of an older photo of him
    floats up beside him with a caption like
    "2 years ago · a slow Sunday" (worked out from the photo's date).
+   It arrives pale grey-blue and develops into the photo over ~3 seconds.
    It closes when clicked, or by itself after 10 seconds.
    Each click shows a different photo until all have been shown.
 
@@ -19,6 +20,7 @@
   const AUTO_CLOSE_MS = 10000;    // polaroid closes by itself after this long
   const CLOSE_MS = 450;           // matches .polaroid.is-closing in polaroid.css
   const WAKE_MS = 1300;           // time to settle into the loaf before blinking
+  const DEVELOP_DELAY_MS = 350;   // the print starts developing just after it lands
   const SHUFFLE_REAL_PHOTOS = true;
 
   const polaroid = document.getElementById('polaroid');
@@ -194,6 +196,7 @@
   let isOpen = false;
   let busy = false;
   let autoCloseTimer = null;
+  let developTimer = null;
   let tiltSide = -1;
 
   function wait(ms) {
@@ -231,9 +234,11 @@
     polaroid.style.setProperty('--tilt', tilt.toFixed(1) + 'deg');
     caption.textContent = captionFor(photo);
 
-    polaroid.classList.remove('is-closing');
-    polaroid.offsetWidth;                 // restart from the hidden position
+    polaroid.classList.remove('is-closing', 'is-developed');
+    polaroid.offsetWidth;                 // restart from the hidden position (and undeveloped)
     polaroid.classList.add('is-open');
+    clearTimeout(developTimer);
+    developTimer = setTimeout(function () { polaroid.classList.add('is-developed'); }, DEVELOP_DELAY_MS);
     polaroid.setAttribute('aria-hidden', 'false');
     isOpen = true;
 
@@ -248,8 +253,9 @@
     polaroid.classList.remove('is-open');
     polaroid.classList.add('is-closing');
     polaroid.setAttribute('aria-hidden', 'true');
+    clearTimeout(developTimer);
     return wait(CLOSE_MS).then(function () {
-      polaroid.classList.remove('is-closing');
+      polaroid.classList.remove('is-closing', 'is-developed');   // the next print starts undeveloped
       if (!isOpen && !busy) window.Winnie.unblockCalm('polaroid');   // back to calm poses
     });
   }
@@ -269,7 +275,7 @@
 
     return close()
       .then(function () {
-        if (W.pose !== 'loaf' && W.poses.indexOf('loaf') !== -1) {
+        if (W.pose !== 'loaf' && W.hasPose('loaf')) {
           W.setPose('loaf');
           return wait(WAKE_MS);
         }
