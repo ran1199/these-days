@@ -27,7 +27,7 @@ html, body {
   margin: 0;
   height: 100%;
   overflow: hidden;            /* no scrollbars, ever */
-  background: #8fa6d4;
+  background: #fff;            /* the white space around the fake Mac screen */
 }
 
 body {
@@ -47,11 +47,21 @@ button {
   cursor: default;
 }
 
-/* The whole fake screen */
+/* The whole fake screen (js/desktop.js clips it to the screen's rounded rectangle) */
 #desktop {
   position: fixed;
   inset: 0;
   overflow: hidden;
+}
+
+/* The soft shadow under the screen (js/desktop.js sizes and places it) */
+.screen-frame {
+  position: fixed;
+  background: #000;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, .06),
+    0 2px 6px rgba(0, 0, 0, .06),
+    0 18px 50px rgba(0, 0, 0, .12);
 }
 
 /* ---------- 1. The screenshots (stacked; js/desktop.js sizes them) ---------- */

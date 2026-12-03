@@ -51,6 +51,7 @@
   const pawButton = document.getElementById('paw-button');
   const pawMenu = document.getElementById('paw-menu');
   const calibrate = document.getElementById('calibrate');
+  const frame = document.getElementById('screen-frame');
 
   // Calibration overlay state (press D; drawn further down)
   let calibrating = false;
@@ -58,7 +59,8 @@
 
   /* ==========================================================
      Screenshot pixels → browser pixels
-     The screenshots are scaled to cover the browser (never stretched).
+     The screenshots are scaled to FIT inside the browser (never stretched,
+     never cut off), centered with white space around them.
      ========================================================== */
   let fit = { scale: 1, x: 0, y: 0, width: 1920, height: 1080 };   // updated once the images load
 
@@ -68,14 +70,22 @@
     const ih = img.naturalHeight || 1080;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const scale = Math.max(vw / iw, vh / ih);
+    const margin = Math.round(Math.min(vw, vh) * (SETTINGS.screenMargin ?? 0.04));  // white space around the screen
+    const scale = Math.min((vw - 2 * margin) / iw, (vh - 2 * margin) / ih);
     fit = {
       scale: scale,
       width: iw,
       height: ih,
-      x: (vw - iw * scale) / 2,                         // cut evenly left/right
-      y: (vh - ih * scale) * (SETTINGS.anchorY ?? 0.5), // top/bottom: see anchorY in config.js
+      x: Math.round((vw - iw * scale) / 2),             // centered left/right…
+      y: Math.round((vh - ih * scale) / 2),             // …and top/bottom
     };
+  }
+
+  // Where the fake Mac screen is in the browser: { left, top, right, bottom, width, height }.
+  // Winnie, the polaroid and captions stay inside this box.
+  function screenBox() {
+    const w = fit.width * fit.scale, h = fit.height * fit.scale;
+    return { left: fit.x, top: fit.y, right: fit.x + w, bottom: fit.y + h, width: w, height: h };
   }
 
   // A point on the screenshot → a point in the browser
@@ -232,7 +242,7 @@
     if (state === 'fullscreen') return;            // no menu bar in full screen
     const paw = pawButton.getBoundingClientRect();
     // Sit under the paw, but never run off the right edge of the screen
-    const maxLeft = window.innerWidth - pawMenu.offsetWidth - 8;
+    const maxLeft = screenBox().right - pawMenu.offsetWidth - 8;
     pawMenu.style.left = Math.max(8, Math.min(paw.left - 6, maxLeft)) + 'px';
     pawMenu.classList.add('is-open');
     pawButton.classList.add('is-active');
@@ -268,7 +278,17 @@
   function layout() {
     updateFit();
 
-    // Screenshots: scaled to cover the browser
+    // The screen: everything outside it is hidden (clip), and a soft shadow frame sits behind it
+    const b = screenBox();
+    const corner = SETTINGS.screenCorner ?? 12;
+    desktop.style.clipPath = 'inset(' + b.top + 'px ' + (window.innerWidth - b.right) + 'px ' +
+      (window.innerHeight - b.bottom) + 'px ' + b.left + 'px round ' + corner + 'px)';
+    Object.assign(frame.style, {
+      left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px',
+      borderRadius: corner + 'px',
+    });
+
+    // Screenshots: scaled to fit inside the browser
     Object.values(screens).forEach(function (img) {
       const iw = img.naturalWidth || fit.width;
       const ih = img.naturalHeight || fit.height;
@@ -320,16 +340,12 @@
 
     // Info panel
     const scaledUp = fit.scale > 1.001;
-    const cutW = Math.round(fit.width * fit.scale - window.innerWidth);
-    const cutH = Math.round(fit.height * fit.scale - window.innerHeight);
     html += '<div class="cal-info">' +
       '<b>' + (usingMine ? 'Your screenshots' : 'Stand-in screenshots') + '</b> · showing ' + NAMES[currentScreen] + '.png<br>' +
       'Screenshot ' + fit.width + '×' + fit.height + ' · browser ' + window.innerWidth + '×' + window.innerHeight +
       ' · scale ' + fit.scale.toFixed(3) + '<br>' +
       (scaledUp ? '<span class="cal-warn">⚠ Scaled UP: will look soft. Use bigger screenshots or a smaller window.</span><br>' :
                   '<span class="cal-ok">✓ Sharp (only scaled down)</span><br>') +
-      (cutW > 1 ? 'Cut off: ' + Math.round(cutW / fit.scale) + ' px left/right (screenshot pixels)<br>' : '') +
-      (cutH > 1 ? 'Cut off: ' + Math.round(cutH / fit.scale) + ' px top/bottom (screenshot pixels)<br>' : '') +
       '<span class="cal-cursor">' + cursorText() + '</span>' +
       '<br><small>Edit positions in js/config.js · press D to close</small></div>';
     calibrate.innerHTML = html;
@@ -379,6 +395,7 @@
     closeMenu: closeMenu,
     windowRect: windowRect,
     toScreen: toScreen,
+    screenBox: screenBox,
     now: DEMO_NOW,
     usingMine: usingMine,
     get state() { return state; },

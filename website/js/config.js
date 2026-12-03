@@ -15,11 +15,12 @@
 
 window.SCREEN_SETTINGS = {
 
-  // How the screenshots fill the browser window.
-  // They're scaled to cover it completely (like a wallpaper). If the browser's
-  // shape differs from your screen's, a little is cut off top/bottom or left/right.
-  // anchorY decides where: 0 = keep the top (menu bar), 0.5 = cut evenly, 1 = keep the bottom (Dock).
-  anchorY: 0.5,
+  // How the screenshots sit in the browser window.
+  // The whole Mac screen always fits (nothing cut off: menu bar and Dock stay visible),
+  // centered on a white page with this much white space around it, in browser pixels.
+  // (It's a share of the window's smaller side, so it looks the same on any screen: 0.04 = 4%.)
+  screenMargin: 0.04,
+  screenCorner: 12,       // rounded corners of the "screen", in browser pixels
 
   // ---------- Your screenshots (3024 × 1890, measured with D) ----------
   // Made from your MacBook screen: Keynote ("Spring Campaign") on your sunset wallpaper.

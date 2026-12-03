@@ -196,9 +196,10 @@
     const homeTop = home.offsetTop;
     const w = home.offsetWidth;
     const h = home.offsetHeight;
-    const minLeft = 40;
-    const maxLeft = window.innerWidth - w - 40;
-    const minTop = Math.max(60, window.innerHeight * 0.38);
+    const screen = Desktop.screenBox();         // stay on the fake Mac screen
+    const minLeft = screen.left + 40;
+    const maxLeft = screen.right - w - 40;
+    const minTop = screen.top + Math.max(60, screen.height * 0.38);
     const maxTop = homeTop;                     // never lower than home (keeps clear of the Dock)
     const avoid = windowIsShowing() ? windowBox() : null;
 

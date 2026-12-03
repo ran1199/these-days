@@ -83,7 +83,8 @@
     // centered above his head, wherever he is
     const cat = home.getBoundingClientRect();
     const w = caption.offsetWidth;
-    const left = Math.max(16, Math.min(cat.left + cat.width / 2 - w / 2, window.innerWidth - w - 16));
+    const screen = Desktop.screenBox();
+    const left = Math.max(screen.left + 16, Math.min(cat.left + cat.width / 2 - w / 2, screen.right - w - 16));
     caption.style.left = left + 'px';
     caption.style.top = (cat.top + 40 - caption.offsetHeight) + 'px';
     caption.classList.add('is-visible');

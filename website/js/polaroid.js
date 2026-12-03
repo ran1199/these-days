@@ -215,11 +215,12 @@
     const cat = document.getElementById('winnie-home').getBoundingClientRect();
     const w = polaroid.offsetWidth;
     const h = polaroid.offsetHeight;
+    const screen = Desktop.screenBox();         // keep the print on the fake Mac screen
     let left = cat.left - w + 30;
-    if (left < 16) left = cat.right - 30;
-    left = Math.min(left, window.innerWidth - w - 16);
+    if (left < screen.left + 16) left = cat.right - 30;
+    left = Math.min(left, screen.right - w - 16);
     let top = cat.bottom - 30 - h;
-    top = Math.max(40, Math.min(top, window.innerHeight - 100 - h));
+    top = Math.max(screen.top + 40, Math.min(top, screen.bottom - 100 - h));
     polaroid.style.left = left + 'px';
     polaroid.style.top = top + 'px';
     polaroid.style.right = 'auto';
