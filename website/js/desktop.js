@@ -63,6 +63,7 @@
      never cut off), centered with white space around them.
      ========================================================== */
   let fit = { scale: 1, x: 0, y: 0, width: 1920, height: 1080 };   // updated once the images load
+  let ui = 1;                                                        // size of Winnie & co. (see layout)
 
   function updateFit() {
     const img = screens.app;
@@ -228,7 +229,7 @@
     const c = toScreen(S.paw.x, S.paw.y);
     const icon = S.paw.size * fit.scale;
     const w = icon + 14 * fit.scale;                  // a little padding, like other status icons
-    const h = Math.min(S.menuBarHeight - 4, icon + 8) * fit.scale;
+    const h = Math.min(S.menuBarHeight - 4, S.paw.size + 8) * fit.scale;   // fits inside the menu bar
     Object.assign(pawButton.style, {
       left: (c.x - w / 2) + 'px',
       top: (c.y - h / 2) + 'px',
@@ -297,6 +298,11 @@
         width: iw * fit.scale + 'px', height: ih * fit.scale + 'px',
       });
     });
+
+    // How much Winnie, his toy, the polaroid and captions are scaled (1 = as designed).
+    // CSS reads it as var(--ui); other scripts read Desktop.ui.
+    ui = fit.scale / (SETTINGS.sizeReference ?? 0.46);
+    root.style.setProperty('--ui', ui.toFixed(4));
 
     // Menu bar height (the paw menu and sharing pill sit just below it)
     root.style.setProperty('--menubar-h', Math.max(0, fit.y + S.menuBarHeight * fit.scale) + 'px');
@@ -396,6 +402,7 @@
     windowRect: windowRect,
     toScreen: toScreen,
     screenBox: screenBox,
+    get ui() { return ui; },
     now: DEMO_NOW,
     usingMine: usingMine,
     get state() { return state; },

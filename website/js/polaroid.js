@@ -212,15 +212,16 @@
   // Put the polaroid beside Winnie wherever he is (he may have roamed):
   // to his left if there's room, otherwise to his right.
   function placeNearWinnie() {
-    const cat = document.getElementById('winnie-home').getBoundingClientRect();
+    const cat = document.getElementById('winnie').getBoundingClientRect();   // his visible size
+    const ui = Desktop.ui;
     const w = polaroid.offsetWidth;
     const h = polaroid.offsetHeight;
     const screen = Desktop.screenBox();         // keep the print on the fake Mac screen
-    let left = cat.left - w + 30;
-    if (left < screen.left + 16) left = cat.right - 30;
+    let left = cat.left - w + 30 * ui;
+    if (left < screen.left + 16) left = cat.right - 30 * ui;
     left = Math.min(left, screen.right - w - 16);
-    let top = cat.bottom - 30 - h;
-    top = Math.max(screen.top + 40, Math.min(top, screen.bottom - 100 - h));
+    let top = cat.bottom - 30 * ui - h;
+    top = Math.max(screen.top + 40 * ui, Math.min(top, screen.bottom - 100 * ui - h));
     polaroid.style.left = left + 'px';
     polaroid.style.top = top + 'px';
     polaroid.style.right = 'auto';
@@ -232,9 +233,10 @@
   const CAPTION_MIN = 15;
   function fitCaption() {
     const room = polaroid.clientWidth - 24;           // the print's width, minus a little margin
-    let size = CAPTION_SIZE;
+    const ui = Desktop.ui;                            // the print grows/shrinks with the screen
+    let size = CAPTION_SIZE * ui;
     caption.style.fontSize = size + 'px';
-    while (caption.scrollWidth > room && size > CAPTION_MIN) {
+    while (caption.scrollWidth > room && size > CAPTION_MIN * ui) {
       size -= 0.5;
       caption.style.fontSize = size + 'px';
     }

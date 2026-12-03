@@ -125,7 +125,7 @@
     // don't slide. Walking home is quicker: the clip plays faster too.
     const quicken = (speed || WALK_SPEED) / WALK_SPEED;
     const clipSpeed = W.clipWalkSpeed();
-    let pxPerSecond = speed || WALK_SPEED;
+    let pxPerSecond = (speed || WALK_SPEED) * Desktop.ui;   // smaller screen → shorter steps
     if (clipSpeed) {
       pxPerSecond = clipSpeed * quicken;
       W.setWalkRate(quicken);
@@ -213,8 +213,9 @@
       const across = Math.abs(spot.x - pos.x);
       const upDown = Math.abs(spot.y - pos.y);
       // mostly sideways (he's seen from the side when walking), a calm distance
-      if (across >= 260 && across <= 700 && upDown <= across * 0.45) return spot;
-      if (!fallback && across >= 120) fallback = spot;
+      const ui = Desktop.ui;
+      if (across >= 260 * ui && across <= 700 * ui && upDown <= across * 0.45) return spot;
+      if (!fallback && across >= 120 * ui) fallback = spot;
     }
     return fallback || { x: 0, y: 0 };
   }

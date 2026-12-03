@@ -16,6 +16,9 @@
   position: relative;
   width: 100%;
   height: 100%;
+  /* grows and shrinks with the screen, standing on the same spot */
+  scale: var(--ui);
+  transform-origin: 50% 100%;
 }
 
 /* ---------- Contact shadow: keeps him grounded ----------

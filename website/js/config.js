@@ -22,6 +22,11 @@ window.SCREEN_SETTINGS = {
   screenMargin: 0.04,
   screenCorner: 12,       // rounded corners of the "screen", in browser pixels
 
+  // Winnie, his toy, the polaroid and the captions grow and shrink with the screen.
+  // Their sizes in the code are right when the screen is shown at this scale
+  // (46% of the screenshot's size: your MacBook, Chrome in full screen).
+  sizeReference: 0.46,
+
   // ---------- Your screenshots (3024 × 1890, measured with D) ----------
   // Made from your MacBook screen: Keynote ("Spring Campaign") on your sunset wallpaper.
   // Your desktop files were left out; the strip of sky under the menu bar was trimmed
@@ -29,8 +34,9 @@ window.SCREEN_SETTINGS = {
   mine: {
     menuBarHeight: 74,
 
-    // The paw sits in the gap between the battery and Wi-Fi icons; white like them
-    paw: { x: 2398, y: 37, size: 42, color: 'light' },
+    // The paw sits between the battery and Wi-Fi icons, evenly spaced like a real menu bar
+    // (the battery and Wi-Fi icons were moved closer together in the screenshots); white like them
+    paw: { x: 2509, y: 37, size: 42, color: 'light' },
 
     close:           [79, 100, 28, 28],      // Keynote's red button
     minimize:        [119, 100, 28, 28],     // yellow button

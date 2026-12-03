@@ -81,12 +81,12 @@
     caption.textContent = text;
     caption.classList.toggle('is-cue', kind === 'cue');
     // centered above his head, wherever he is
-    const cat = home.getBoundingClientRect();
+    const cat = winnie.getBoundingClientRect();   // his visible size (he grows/shrinks with the screen)
     const w = caption.offsetWidth;
     const screen = Desktop.screenBox();
     const left = Math.max(screen.left + 16, Math.min(cat.left + cat.width / 2 - w / 2, screen.right - w - 16));
     caption.style.left = left + 'px';
-    caption.style.top = (cat.top + 40 - caption.offsetHeight) + 'px';
+    caption.style.top = (cat.top + 40 * Desktop.ui - caption.offsetHeight) + 'px';
     caption.classList.add('is-visible');
     clearTimeout(captionTimer);
     captionTimer = setTimeout(hideCaption, ms || CAPTION_MS);

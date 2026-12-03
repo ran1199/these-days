@@ -18,6 +18,7 @@
   --winnie-bottom: 104px;
   --winnie-width: 220px;       /* the box Winnie is fitted into */
   --winnie-height: 180px;
+  --ui: 1;                     /* how much Winnie & co. are scaled with the screen (set by js/desktop.js) */
 }
 
 /* ---------- Page basics ---------- */

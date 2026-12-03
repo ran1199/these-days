@@ -19,7 +19,7 @@
 }
 
 .polaroid {
-  --mm: 3px;                                  /* size of one millimetre of film */
+  --mm: calc(3px * var(--ui));                /* size of one millimetre of film (grows/shrinks with the screen) */
   position: absolute;
   /* to Winnie's left, a little above the floor he sits on (js places it exactly) */
   right: calc(var(--winnie-right) + var(--winnie-width) - 30px);
@@ -142,7 +142,7 @@
   padding-bottom: 4px;
   font-family: "Caveat", "Bradley Hand", "Noteworthy", cursive;
   font-weight: 500;
-  font-size: 23px;
+  font-size: calc(23px * var(--ui));
   letter-spacing: .1px;
   color: #2c3040;                             /* blue-black pen ink */
   opacity: .88;
