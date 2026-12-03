@@ -28,7 +28,7 @@ const SCRIPT = [
     vo: 'This is These Days: a desktop companion for people who spend their days at a computer, while the pet they love waits at home.',
   },
   {
-    id: '02-need', mode: 'card',
+    id: '02-need', mode: 'card', tail: 2.3,   // a little longer, to read the slide
     card: {
       layout: 'need',
       eyebrow: '01 · The need',
@@ -42,7 +42,7 @@ const SCRIPT = [
     vo: 'Many of us spend most of the day at a desk, away from the animals we love. Our photos of them sit buried in a camera roll. Desktop pets do exist, but they’re generic cartoons, and they compete for attention when we need to focus.',
   },
   {
-    id: '03-idea', mode: 'card',
+    id: '03-idea', mode: 'card', tail: 2.3,   // a little longer, to read the slide
     card: {
       layout: 'idea',
       eyebrow: '02 · The idea',
@@ -123,22 +123,38 @@ const SCRIPT = [
     ],
   },
   {
-    id: '11-built', mode: 'card',
+    id: '11-how', mode: 'card', tail: 2.3,   // a little longer, to read the slide
+    card: {
+      layout: 'how',
+      eyebrow: '10 · How it works',
+      title: 'From camera roll to desktop, all on this Mac.',
+      steps: [
+        ['Your album', 'Photos and short videos you choose'],
+        ['Cut out on this Mac', 'Apple Vision finds him in every frame'],
+        ['See-through clips', 'Calm moments that loop seamlessly'],
+        ['On your desktop', 'He responds to what you’re doing'],
+      ],
+    },
+    vo: 'Here’s how it works. You choose one album of photos and short videos. On your Mac, Apple’s Vision framework finds Winnie in every frame and cuts him out. Those become calm, see-through clips that loop seamlessly, right on your desktop.',
+  },
+  {
+    id: '12-built', mode: 'card', tail: 2.3,   // a little longer, to read the slide
     card: {
       layout: 'built',
-      eyebrow: '10 · Prototype and next steps',
+      eyebrow: '11 · The prototype and next steps',
       title: 'A working prototype, built on real footage.',
       points: [
-        'Winnie cut out on this Mac, played as see-through video',
+        'A web page that recreates my real Mac desktop from screenshots',
+        'Every moment plays on cue, for demos and testing',
+        'Real footage of Winnie, cut out on this Mac',
         'Real photos from his album, cleaned of location data',
-        'Every moment can be played on cue for demos',
       ],
       next: 'Next: test with 5–8 pet owners. Does he feel like company, not a distraction?',
     },
-    vo: 'The prototype runs on real footage of Winnie, cut out on this Mac, and real photos from his album. Next, I’ll test it with five to eight pet owners, to learn whether he feels like company, not a distraction.',
+    vo: 'The prototype itself is a web page built from screenshots of my real Mac desktop, so every moment plays on cue. It runs on real footage of Winnie and real photos from his album. Next, I’ll test it with five to eight pet owners, to learn whether he feels like company, not a distraction.',
   },
   {
-    id: '12-close', mode: 'card', tail: 2.2,
+    id: '13-close', mode: 'card', tail: 2.2,
     card: {
       layout: 'title',
       eyebrow: '',

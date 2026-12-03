@@ -4,7 +4,7 @@
 #
 # Double-click it in Finder (or run ./make-video.command in Terminal).
 # It takes about 4 minutes and needs nothing installed beyond what's
-# already on this Mac (Google Chrome, ffmpeg, the "Ava (Premium)" voice).
+# already on this Mac (Google Chrome, ffmpeg, the "Zoe (Premium)" voice).
 #
 #   1. the voiceover: voice/narration.wav if it's there (cut into parts),
 #      otherwise script.js read aloud by the Mac's voice → build/voice/

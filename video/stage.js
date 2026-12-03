@@ -32,7 +32,10 @@
   /* ==========================================================
      Getting ready: the prototype loaded, his clips playable
      ========================================================== */
-  const clips = {};          // Winnie clips for the title slides
+  const clips = {};          // Winnie clips for the slides
+  const RAW_FRAME = 'media/raw-frame.jpg';                               // a frame of his original phone video
+  const DESKTOP_SHOT = '../website/assets/desktop/desktop-app.png';      // the real desktop screenshot
+  const EXTRA_IMAGES = [RAW_FRAME, DESKTOP_SHOT];
 
   async function ready() {
     if (!proto.contentWindow.Scenes) {
@@ -42,9 +45,11 @@
     F.Winnie.blockCalm('video');            // poses change only when the script says so
     await waitForVideos(F.document);
 
-    ['loaf', 'costume'].forEach(function (name) {
+    // name → which clip (the "How it works" slide shows his loaf clip twice)
+    const CLIP_FILES = { loaf: 'loaf', costume: 'costume', howClip: 'loaf', howDesk: 'loaf' };
+    Object.keys(CLIP_FILES).forEach(function (name) {
       const v = document.createElement('video');
-      v.src = '../website/assets/clips/' + name + '.webm';
+      v.src = '../website/assets/clips/' + CLIP_FILES[name] + '.webm';
       v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true;
       clips[name] = v;
       v.play().catch(function () {});
@@ -52,9 +57,9 @@
     await waitForVideos(document, Object.values(clips));
     // Every picture loaded before recording starts (the setup album, the slides' photos)
     await waitForImages(Array.from(F.document.images));
-    await waitForImages([3, 9, 12].map(function (i) {
+    await waitForImages([3, 9, 12, 0, 4, 8].map(photoSrc).concat(EXTRA_IMAGES).map(function (src) {
       const img = new Image();
-      img.src = photoSrc(i);
+      img.src = src;
       return img;
     }));
     await document.fonts.ready;
@@ -122,7 +127,7 @@
       setTimeout(function () {
         subs.textContent = cue.text;
         subs.classList.add('is-visible');
-        if (onCue) onCue(i);
+        if (onCue) onCue(i, cue.text);
       }, Math.max(0, (cue.start - now()) * 1000));
     });
     const last = cues[cues.length - 1];
@@ -163,7 +168,28 @@
       }).join('') + '</div>';
     }
     if (card.next) html += '<div class="next">' + esc(card.next) + '</div>';
+    if (card.steps) {
+      const visuals = [
+        '<div class="vis vis-album">' + [0, 4, 8].map(function (k, j) {
+          return '<img src="' + photoSrc(k) + '" style="transform:rotate(' + [-7, 2, 9][j] + 'deg)" alt="">';
+        }).join('') + '</div>',
+        '<div class="vis vis-raw"><img src="' + RAW_FRAME + '" alt=""><span class="scan"></span></div>',
+        '<div class="vis vis-clip"></div>',
+        '<div class="vis vis-desk" style="background-image:url(' + DESKTOP_SHOT + ')"></div>',
+      ];
+      html += '<div class="steps">' + card.steps.map(function (s, k) {
+        return '<div class="step">' + visuals[k] +
+          '<div class="step-n">0' + (k + 1) + '</div><div class="step-t">' + esc(s[0]) + '</div>' +
+          '<div class="step-d">' + esc(s[1]) + '</div></div>' +
+          (k < card.steps.length - 1 ? '<div class="step-arrow">→</div>' : '');
+      }).join('') + '</div>';
+    }
     el.innerHTML = html;
+    if (card.steps) {
+      el.querySelector('.vis-clip').appendChild(clips.howClip);
+      el.querySelector('.vis-desk').appendChild(clips.howDesk);
+      [clips.howClip, clips.howDesk].forEach(function (v) { v.currentTime = 0; v.play().catch(function () {}); });
+    }
     if (card.clip) {
       const cat = document.createElement('div');
       cat.className = 'cat';
@@ -189,7 +215,7 @@
   }
 
   // Things on a slide that appear in step with the voice
-  function cardCue(card, el, i) {
+  function cardCue(card, el, i, text) {
     const points = el.querySelectorAll('.points li');
     if (card.layout === 'need') {
       if (i >= 1 && points[i - 1]) points[i - 1].classList.add('is-in');
@@ -203,8 +229,20 @@
       }
     }
     if (card.layout === 'built') {
-      if (i === 0) points.forEach(function (p, k) { setTimeout(function () { p.classList.add('is-in'); }, 300 + k * 900); });
-      if (i === 2) el.querySelector('.next').classList.add('is-in');
+      // one point per line of the voice; the last point follows the third
+      if (points[i] && !/^Next/.test(text)) points[i].classList.add('is-in');
+      if (i === 2 && points[3]) setTimeout(function () { points[3].classList.add('is-in'); }, 1800);
+      if (/^Next/.test(text)) el.querySelector('.next').classList.add('is-in');
+    }
+    if (card.layout === 'how') {
+      // the steps appear as the voice describes them
+      const steps = el.querySelectorAll('.step, .step-arrow');
+      const show = function (k) {
+        if (steps[k * 2 - 1]) steps[k * 2 - 1].classList.add('is-in');   // the arrow before it
+        if (steps[k * 2]) steps[k * 2].classList.add('is-in');
+      };
+      if (i >= 1 && i <= 3) show(i - 1);
+      if (i === 3) setTimeout(function () { show(3); }, 2600);
     }
   }
 
@@ -330,7 +368,7 @@
       // Voice (placed later by make-video) and subtitles
       const voiceStart = t0 + LEAD;
       const cues = timeChunks(chunks(part.vo), voiceStart, voice);
-      playSubs(cues, cardEl ? function (k) { cardCue(part.card, cardEl, k); } : null);
+      playSubs(cues, cardEl ? function (k, text) { cardCue(part.card, cardEl, k, text); } : null);
       log.parts.push({ id: part.id, start: t0, voiceStart: voiceStart, voice: voice });
       log.cues = log.cues.concat(cues);
 
@@ -340,5 +378,15 @@
     return log;
   }
 
-  window.Stage = { ready: ready, run: run, chunks: chunks };
+  // For checking a slide by eye: shows it with everything already in place
+  async function preview(id) {
+    const part = SCRIPT.find(function (p) { return p.id === id; });
+    const el = await showCard(part.card);
+    el.querySelectorAll('.points li, .photo, .principle, .next, .step, .step-arrow')
+      .forEach(function (x) { x.classList.add('is-in'); });
+    el.querySelectorAll('.photo').forEach(function (p) { p.style.transform = 'rotate(' + p.dataset.rot + 'deg)'; });
+    return true;
+  }
+
+  window.Stage = { ready: ready, run: run, chunks: chunks, preview: preview };
 })();
