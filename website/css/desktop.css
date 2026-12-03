@@ -18,7 +18,8 @@
   --winnie-bottom: 104px;
   --winnie-width: 220px;       /* the box Winnie is fitted into */
   --winnie-height: 180px;
-  --ui: 1;                     /* how much Winnie & co. are scaled with the screen (set by js/desktop.js) */
+  --ui: 1;                     /* how much captions etc. are scaled with the screen (set by js/desktop.js) */
+  --pet: 1;                    /* the same for Winnie, his toy and the polaroid, times winnieSize in config.js */
 }
 
 /* ---------- Page basics ---------- */

@@ -27,6 +27,9 @@ window.SCREEN_SETTINGS = {
   // (46% of the screenshot's size: your MacBook, Chrome in full screen).
   sizeReference: 0.46,
 
+  // Winnie's size on the desktop (his toy and the polaroid follow): 1 = original, 0.8 = 20% smaller.
+  winnieSize: 0.8,
+
   // ---------- Your screenshots (3024 × 1890, measured with D) ----------
   // Made from your MacBook screen: Keynote ("Spring Campaign") on your sunset wallpaper.
   // Your desktop files were left out; the strip of sky under the menu bar was trimmed

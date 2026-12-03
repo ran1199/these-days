@@ -63,7 +63,8 @@
      never cut off), centered with white space around them.
      ========================================================== */
   let fit = { scale: 1, x: 0, y: 0, width: 1920, height: 1080 };   // updated once the images load
-  let ui = 1;                                                        // size of Winnie & co. (see layout)
+  let ui = 1;                                                        // size of captions etc. (see layout)
+  let pet = 1;                                                       // size of Winnie, toy, polaroid (see layout)
 
   function updateFit() {
     const img = screens.app;
@@ -303,6 +304,9 @@
     // CSS reads it as var(--ui); other scripts read Desktop.ui.
     ui = fit.scale / (SETTINGS.sizeReference ?? 0.46);
     root.style.setProperty('--ui', ui.toFixed(4));
+    // Winnie, his toy and the polaroid also follow winnieSize in config.js
+    pet = ui * (SETTINGS.winnieSize ?? 1);
+    root.style.setProperty('--pet', pet.toFixed(4));
 
     // Menu bar height (the paw menu and sharing pill sit just below it)
     root.style.setProperty('--menubar-h', Math.max(0, fit.y + S.menuBarHeight * fit.scale) + 'px');
@@ -403,6 +407,7 @@
     toScreen: toScreen,
     screenBox: screenBox,
     get ui() { return ui; },
+    get pet() { return pet; },
     now: DEMO_NOW,
     usingMine: usingMine,
     get state() { return state; },

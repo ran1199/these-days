@@ -86,11 +86,11 @@
   position: absolute;
   /* just to his left, clear of his tail */
   /* (Winnie is scaled around his middle, so his left side is at half of (1 + scale) of his box) */
-  right: calc(var(--winnie-right) + var(--winnie-width) * (1 + var(--ui)) / 2 + 18px * var(--ui));
+  right: calc(var(--winnie-right) + var(--winnie-width) * (1 + var(--pet)) / 2 + 18px * var(--pet));
   bottom: var(--winnie-bottom);
   width: 76px;
   height: 76px;
-  scale: var(--ui);              /* grows and shrinks with the screen */
+  scale: var(--pet);             /* grows and shrinks with the screen, like Winnie */
   transform-origin: 100% 100%;
   z-index: 39;
   pointer-events: none;

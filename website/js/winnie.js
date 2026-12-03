@@ -351,7 +351,7 @@
     const layer = layers[layerName('walk')];
     const video = layer && layer.querySelector('video');
     if (!video || !video.offsetWidth) return null;
-    return video.offsetWidth * WALK_STRIDE * Desktop.ui;   // he's scaled with the screen, so are his steps
+    return video.offsetWidth * WALK_STRIDE * Desktop.pet;   // he's scaled with the screen, so are his steps
   }
   function setWalkRate(rate) {
     const layer = layers[layerName('walk')];

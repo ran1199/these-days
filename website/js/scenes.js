@@ -86,7 +86,7 @@
     const screen = Desktop.screenBox();
     const left = Math.max(screen.left + 16, Math.min(cat.left + cat.width / 2 - w / 2, screen.right - w - 16));
     caption.style.left = left + 'px';
-    caption.style.top = (cat.top + 40 * Desktop.ui - caption.offsetHeight) + 'px';
+    caption.style.top = (cat.top + 40 * Desktop.pet - caption.offsetHeight) + 'px';
     caption.classList.add('is-visible');
     clearTimeout(captionTimer);
     captionTimer = setTimeout(hideCaption, ms || CAPTION_MS);
