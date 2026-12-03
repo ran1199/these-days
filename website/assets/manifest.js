@@ -1,4 +1,4 @@
-// Made by update-assets.command on 2026-12-02 19:20. Don't edit by hand.
+// Made by update-assets.command on 2026-12-02 19:28. Don't edit by hand.
 window.MANIFEST = {
   winnie: {
   },

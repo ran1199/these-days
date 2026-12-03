@@ -105,6 +105,40 @@ for in in $raw; do
       "$tmp/f/%04d.png"
     print "    finding Winnie in each frame…"
     print "    $(osascript -l JavaScript tools/cutout-frames.js "$tmp/f" "$tmp/m")"
+
+    # Sharper second pass. In the whole frame Winnie is fairly small, so the cutout
+    # is coarse and can pick up things right behind him (e.g. an object above his head).
+    # So: find roughly where he is, crop that area from the FULL-resolution video,
+    # and cut him out again — now he fills the picture and the edge follows his fur.
+    rough=$(ffmpeg -v info -framerate $FPS -i "$tmp/m/%04d.png" \
+              -vf "format=gray,lut=y=gt(val\,40)*255,cropdetect=limit=0.003:round=2:reset=0" \
+              -f null - 2>&1 | grep -o 'crop=[0-9:]*' | tail -1)
+    if [[ -n $rough ]]; then
+      r=(${(s/:/)${rough#crop=}}); rw=$r[1]; rh=$r[2]; rx=$r[3]; ry=$r[4]
+      sdims=$(ffprobe -v error -show_entries stream=width,height -of csv=p=0 "$tmp/f/0001.png")
+      sw=${sdims%,*}; sh=${sdims#*,}
+      pad=30                                     # room around him, so nothing gets clipped
+      rx=$(( rx > pad ? rx - pad : 0 )); ry=$(( ry > pad ? ry - pad : 0 ))
+      rw=$(( rw + 2 * pad )); rh=$(( rh + 2 * pad ))
+      (( rx + rw > sw )) && rw=$(( sw - rx )); (( ry + rh > sh )) && rh=$(( sh - ry ))
+      rw=$(( rw / 2 * 2 )); rh=$(( rh / 2 * 2 ))
+      # the same area in the full-size video
+      vd=(${(s:,:)$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 "$in")})
+      vshort=$(( vd[1] < vd[2] ? vd[1] : vd[2] ))
+      k=$(( vshort / (1.0 * (sw < sh ? sw : sh)) ))
+      typeset -i X=$(( rx * k )) Y=$(( ry * k )) W=$(( rw * k / 2 )) H=$(( rh * k / 2 ))
+      W=$(( W * 2 )); H=$(( H * 2 ))
+      print "    sharper cutout around Winnie…"
+      mkdir -p "$tmp/cf" "$tmp/cm"
+      ffmpeg -v error -y -ss $start -i "$in" -an \
+        -vf "fps=${FPS},vidstabtransform=tripod=1:input=$tmp/motion.trf:optzoom=0:crop=black:interpol=bicubic,crop=${W}:${H}:${X}:${Y}" \
+        "$tmp/cf/%04d.png"
+      osascript -l JavaScript tools/cutout-frames.js "$tmp/cf" "$tmp/cm" >/dev/null
+      # back to the shared size (so every clip keeps the same scale), replacing the first pass
+      rm -f "${tmp:?}"/f/*.png "${tmp:?}"/m/*.png
+      ffmpeg -v error -y -i "$tmp/cf/%04d.png" -vf "scale=${rw}:${rh}:flags=lanczos" "$tmp/f/%04d.png"
+      ffmpeg -v error -y -i "$tmp/cm/%04d.png" -vf "format=gray,scale=${rw}:${rh}:flags=bicubic" "$tmp/m/%04d.png"
+    fi
     edge="lut=y=clip((val-128)*2\\,0\\,255),gblur=sigma=0.8"   # tighten the edge (drops room-colored fringe), then soften
   fi
 
