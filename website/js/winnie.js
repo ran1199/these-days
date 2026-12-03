@@ -32,6 +32,7 @@
   const CLIP_ANCHOR = {
     loaf:  { x: 0.69, shadow: 0.56 },   // sitting, facing you, tail out to the left
     stand: { x: 0.46, shadow: 0.62 },   // standing side-on, looking right
+    costume: { x: 0.72, shadow: 0.56 }, // sitting in this week's outfit (the AI clip)
   };
   const WALK_CLIP_FACES = 'right';  // which way he walks in walk.webm ('right' or 'left'); the page flips it as needed
   const WALK_STRIDE = 0.55;         // walking speed in body lengths per second. If his paws seem to
