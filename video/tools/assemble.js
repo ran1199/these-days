@@ -35,7 +35,9 @@ fs.writeFileSync(path.join(recDir, 'frames.txt'), list);
 const args = ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(recDir, 'frames.txt')];
 const mix = [];
 rec.parts.forEach(function (part, i) {
-  args.push('-i', path.join(root, 'build', 'voice', part.id + '.aiff'));
+  // the Mac voice makes .aiff files; a split recording (split-voice.js) makes .wav files
+  const wav = path.join(root, 'build', 'voice', part.id + '.wav');
+  args.push('-i', fs.existsSync(wav) ? wav : path.join(root, 'build', 'voice', part.id + '.aiff'));
   const ms = Math.max(0, Math.round((part.voiceStart - t0) * 1000));
   mix.push('[' + (i + 1) + ':a]aresample=48000,adelay=' + ms + '|' + ms + '[v' + i + ']');
 });

@@ -16,6 +16,7 @@ const FFPROBE = '/opt/local/bin/ffprobe';
 
 const root = path.join(__dirname, '..');
 const out = path.join(root, 'build', 'voice');
+fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 
 const SCRIPT = require(path.join(root, 'script.js'));

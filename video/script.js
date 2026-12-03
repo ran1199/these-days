@@ -63,7 +63,7 @@ const SCRIPT = [
     actions: [
       [0, 'setup'],
       [4.2, 'click', '#setup-choose'],
-      [10.6, 'click', '#setup-continue'],   // starts his arrival (next part)
+      [12.2, 'click', '#setup-continue'],   // starts his arrival (next part)
     ],
   },
   {
@@ -98,7 +98,7 @@ const SCRIPT = [
     actions: [
       [0, 'closePolaroid'],
       [1.2, 'click', '[data-hotspot="minimize"]'],
-      [10.8, 'click', '[data-hotspot="appInDock"]'],
+      [9.6, 'click', '[data-hotspot="appInDock"]'],
     ],
   },
   {

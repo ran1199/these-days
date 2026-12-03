@@ -14,8 +14,8 @@
 
   const SCRIPT = window.SCRIPT;
   const VOICE = window.VOICE || {};
-  const LEAD = 0.7;          // seconds of picture before the voice starts in each part
-  const TAIL = 1.0;          // seconds after the voice ends
+  const LEAD = 0.6;          // seconds of picture before the voice starts in each part
+  const TAIL = 0.8;          // seconds after the voice ends
 
   const body = document.body;
   const proto = document.getElementById('proto');
